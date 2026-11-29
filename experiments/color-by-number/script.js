@@ -1,3 +1,4 @@
+
 const PUZZLES = {
   easy: [
     {
@@ -142,20 +143,20 @@ const PUZZLES = {
         { name: "Yellow", hex: "#ffd60a" }
       ],
       cells: [
-      "....4444......",
-      "...444444.....",
-      "..44444444....",
-      "..44455444....",
-      ".4445555444...",
-      ".4445555444...",
-      "..44455444....",
-      "..44444444....",
-      "...444444.....",
-      "....4444......",
-      ".....22.......",
-      "..2..22..2....",
-      "..22222222....",
-      ".....22......."
+        "....4444......",
+        "...444444.....",
+        "..44444444....",
+        "..44455444....",
+        ".4445555444...",
+        ".4445555444...",
+        "..44455444....",
+        "..44444444....",
+        "...444444.....",
+        "....4444......",
+        ".....22.......",
+        "..2..22..2....",
+        "..22222222....",
+        ".....22......."
       ]
     },
     {
@@ -174,25 +175,47 @@ const PUZZLES = {
         { name: "Grass Green", hex: "#57a773" }
       ],
       cells: [
-      "......22......",
-      ".....2222.....",
-      "....222222....",
-      "...22222222...",
-      "..2222222222..",
-      ".222222222222.",
-      "33333333333333",
-      "33334444333333",
-      "33334444333333",
-      "33334444333333",
-      "33334444333333",
-      "33334444333333",
-      "33333333333333",
-      "55555555555555"
+        "......22......",
+        ".....2222.....",
+        "....222222....",
+        "...22222222...",
+        "..2222222222..",
+        ".222222222222.",
+        "33333333333333",
+        "33334444333333",
+        "33334444333333",
+        "33334444333333",
+        "33334444333333",
+        "33334444333333",
+        "33333333333333",
+        "55555555555555"
       ]
     }
   ]
 };
 
+/* Normalize puzzle rows so every row has the declared width. */
+Object.values(PUZZLES).flat().forEach(puzzle => {
+  puzzle.cells = puzzle.cells.map(row => {
+    if (row.length > puzzle.cols) {
+      return row.slice(0, puzzle.cols);
+    }
+
+    const missing = puzzle.cols - row.length;
+    const left = Math.floor(missing / 2);
+    const right = missing - left;
+
+    return ".".repeat(left) + row + ".".repeat(right);
+  });
+
+  while (puzzle.cells.length < puzzle.rows) {
+    puzzle.cells.push(".".repeat(puzzle.cols));
+  }
+
+  puzzle.cells = puzzle.cells.slice(0, puzzle.rows);
+});
+
+/* Elements */
 const canvas = document.getElementById("pixelCanvas");
 const gallery = document.getElementById("gallery");
 const palette = document.getElementById("palette");
@@ -203,6 +226,7 @@ const progressText = document.getElementById("progressText");
 const toast = document.getElementById("toast");
 const savedList = document.getElementById("savedList");
 
+/* Application state */
 let currentMode = "easy";
 let currentPuzzle = null;
 let userGrid = [];
@@ -214,32 +238,71 @@ let redoHistory = [];
 let showNumbers = true;
 let showGrid = true;
 let highlightColor = true;
+let toastTimer = null;
+let completedToastShown = false;
 
 function getAllPuzzles() {
-  return [...PUZZLES.easy, ...PUZZLES.advanced, ...PUZZLES.classic];
+  return [
+    ...PUZZLES.easy,
+    ...PUZZLES.advanced,
+    ...PUZZLES.classic
+  ];
 }
 
 function showToast(message) {
   toast.textContent = message;
   toast.classList.add("show");
-  setTimeout(() => toast.classList.remove("show"), 1800);
+
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.classList.remove("show");
+  }, 2000);
 }
 
 function saveKey(puzzleId) {
   return `colorStudio_${puzzleId}`;
 }
 
+function safeStorageGet(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch (error) {
+    console.warn("Storage read failed:", error);
+    return null;
+  }
+}
+
+function safeStorageSet(key, value) {
+  try {
+    localStorage.setItem(key, value);
+    return true;
+  } catch (error) {
+    console.warn("Storage save failed:", error);
+    showToast("Could not save. Browser storage may be full.");
+    return false;
+  }
+}
+
 function loadSavedGrid(puzzle) {
-  const saved = localStorage.getItem(saveKey(puzzle.id));
+  const saved = safeStorageGet(saveKey(puzzle.id));
   if (!saved) return null;
 
   try {
     const data = JSON.parse(saved);
-    if (Array.isArray(data.grid) && data.grid.length === puzzle.rows * puzzle.cols) {
+
+    if (
+      Array.isArray(data.grid) &&
+      data.grid.length === puzzle.rows * puzzle.cols &&
+      data.grid.every(value =>
+        Number.isInteger(value) &&
+        value >= 0 &&
+        value < puzzle.palette.length
+      )
+    ) {
       return data.grid;
     }
   } catch (error) {
-    return null;
+    console.warn("Saved progress could not be loaded:", error);
   }
 
   return null;
@@ -248,12 +311,13 @@ function loadSavedGrid(puzzle) {
 function saveCurrentArtwork() {
   if (!currentPuzzle) return;
 
-  localStorage.setItem(saveKey(currentPuzzle.id), JSON.stringify({
-    grid: userGrid,
-    updated: Date.now()
-  }));
-
-  renderSavedArtwork();
+  safeStorageSet(
+    saveKey(currentPuzzle.id),
+    JSON.stringify({
+      grid: userGrid,
+      updated: Date.now()
+    })
+  );
 }
 
 function renderGallery(filter = "all") {
@@ -264,26 +328,40 @@ function renderGallery(filter = "all") {
   });
 
   if (puzzles.length === 0) {
-    gallery.innerHTML = `<p class="empty-note">No artwork found for this filter.</p>`;
+    gallery.innerHTML =
+      '<p class="empty-note">No artwork found for this filter.</p>';
     return;
   }
 
   puzzles.forEach(puzzle => {
     const card = document.createElement("article");
     card.className = "art-card";
-    card.innerHTML = `
-      <div class="art-preview" style="background:${puzzle.palette[1].hex}22">
-        ${puzzle.icon}
-      </div>
-      <h3>${puzzle.name}</h3>
-      <p>${puzzle.cols} × ${puzzle.rows} pixels</p>
-      <div class="art-meta">
-        <span class="badge ${puzzle.difficulty}">${puzzle.difficulty}</span>
-        <button class="open-btn">Open</button>
-      </div>
-    `;
 
-    card.querySelector(".open-btn").addEventListener("click", () => openPuzzle(puzzle));
+    const preview = document.createElement("div");
+    preview.className = "art-preview";
+    preview.style.background = `${puzzle.palette[1].hex}22`;
+    preview.textContent = puzzle.icon;
+
+    const title = document.createElement("h3");
+    title.textContent = puzzle.name;
+
+    const dimensions = document.createElement("p");
+    dimensions.textContent = `${puzzle.cols} × ${puzzle.rows} pixels`;
+
+    const meta = document.createElement("div");
+    meta.className = "art-meta";
+
+    const badge = document.createElement("span");
+    badge.className = `badge ${puzzle.difficulty}`;
+    badge.textContent = puzzle.difficulty;
+
+    const button = document.createElement("button");
+    button.className = "open-btn";
+    button.textContent = "Open";
+    button.addEventListener("click", () => openPuzzle(puzzle));
+
+    meta.append(badge, button);
+    card.append(preview, title, dimensions, meta);
     gallery.appendChild(card);
   });
 }
@@ -293,16 +371,29 @@ function openPuzzle(puzzle) {
   currentMode = puzzle.difficulty;
 
   const saved = loadSavedGrid(puzzle);
-  userGrid = saved ? [...saved] : new Array(puzzle.rows * puzzle.cols).fill(0);
+  userGrid = saved
+    ? [...saved]
+    : new Array(puzzle.rows * puzzle.cols).fill(0);
 
   history = [];
   redoHistory = [];
   selectedColor = 1;
   selectedTool = "brush";
   zoom = 100;
+  completedToastShown = false;
 
   document.querySelectorAll(".tool-btn[data-tool]").forEach(button => {
-    button.classList.toggle("active", button.dataset.tool === "brush");
+    button.classList.toggle(
+      "active",
+      button.dataset.tool === "brush"
+    );
+  });
+
+  document.querySelectorAll(".mode-tab").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.mode === currentMode
+    );
   });
 
   artworkTitle.textContent = puzzle.name;
@@ -314,6 +405,8 @@ function openPuzzle(puzzle) {
   updateProgress();
   updateZoomLabel();
   renderSavedArtwork();
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
   showToast(`Opened ${puzzle.name}`);
 }
 
@@ -321,10 +414,15 @@ function backToGallery() {
   studio.classList.add("hidden");
   gallery.closest(".gallery-section").classList.remove("hidden");
   currentPuzzle = null;
+
+  renderSavedArtwork();
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function renderPalette() {
   palette.innerHTML = "";
+
+  if (!currentPuzzle) return;
 
   currentPuzzle.palette.forEach((color, index) => {
     if (index === 0) return;
@@ -337,11 +435,19 @@ function renderPalette() {
       button.classList.add("active");
     }
 
-    button.innerHTML = `
-      <div class="color-dot" style="background:${color.hex}"></div>
-      <div class="color-name">${color.name}</div>
-      <div class="color-number">Color ${index}</div>
-    `;
+    const dot = document.createElement("div");
+    dot.className = "color-dot";
+    dot.style.background = color.hex;
+
+    const name = document.createElement("div");
+    name.className = "color-name";
+    name.textContent = color.name;
+
+    const number = document.createElement("div");
+    number.className = "color-number";
+    number.textContent = `Color ${index}`;
+
+    button.append(dot, name, number);
 
     button.addEventListener("click", () => {
       selectedColor = index;
@@ -359,46 +465,67 @@ function createCell(index) {
   cell.dataset.index = index;
 
   cell.addEventListener("click", () => applyTool(index));
+
   return cell;
 }
 
+function getTargetColor(index) {
+  const row = Math.floor(index / currentPuzzle.cols);
+  const col = index % currentPuzzle.cols;
+  const character = currentPuzzle.cells[row][col];
+
+  return character === "." ? 0 : Number(character);
+}
+
 function renderCanvas() {
+  if (!currentPuzzle) return;
+
   canvas.innerHTML = "";
-  canvas.style.gridTemplateColumns = `repeat(${currentPuzzle.cols}, 1fr)`;
+  canvas.style.gridTemplateColumns =
+    `repeat(${currentPuzzle.cols}, 1fr)`;
 
   const baseSize = 30;
-  const cellSize = Math.max(12, Math.round(baseSize * zoom / 100));
+  const cellSize = Math.max(
+    12,
+    Math.round(baseSize * zoom / 100)
+  );
 
   canvas.style.width = `${currentPuzzle.cols * cellSize}px`;
   canvas.style.height = `${currentPuzzle.rows * cellSize}px`;
 
-  currentPuzzle.cells.forEach((row, rowIndex) => {
-    row.split("").forEach((character, colIndex) => {
-      const index = rowIndex * currentPuzzle.cols + colIndex;
-      const cell = createCell(index);
+  for (let index = 0; index < userGrid.length; index++) {
+    const cell = createCell(index);
+    const target = getTargetColor(index);
+    const userColor = userGrid[index];
 
-      const target = character === "." ? 0 : Number(character);
-      const userColor = userGrid[index];
+    cell.style.width = `${cellSize}px`;
+    cell.style.height = `${cellSize}px`;
+    cell.style.backgroundColor =
+      currentPuzzle.palette[userColor].hex;
 
-      cell.style.width = `${cellSize}px`;
-      cell.style.height = `${cellSize}px`;
-      cell.style.backgroundColor = currentPuzzle.palette[userColor].hex;
+    if (!showGrid) {
+      cell.classList.add("no-grid");
+    }
 
-      if (!showGrid) {
-        cell.classList.add("no-grid");
-      }
+    if (
+      showNumbers &&
+      target !== 0 &&
+      userColor !== target
+    ) {
+      cell.textContent = target;
+    }
 
-      if (showNumbers && target !== 0 && userColor !== target) {
-        cell.textContent = target;
-      }
+    if (
+      highlightColor &&
+      selectedColor === target &&
+      target !== 0 &&
+      userColor !== target
+    ) {
+      cell.classList.add("highlight");
+    }
 
-      if (highlightColor && selectedColor === target && target !== 0) {
-        cell.classList.add("highlight");
-      }
-
-      canvas.appendChild(cell);
-    });
-  });
+    canvas.appendChild(cell);
+  }
 }
 
 function pushHistory() {
@@ -413,17 +540,16 @@ function pushHistory() {
 
 function applyTool(index) {
   if (!currentPuzzle) return;
+  if (index < 0 || index >= userGrid.length) return;
 
-  const target = currentPuzzle.cells[Math.floor(index / currentPuzzle.cols)]
-    .split("")[index % currentPuzzle.cols];
-
-  const targetColor = target === "." ? 0 : Number(target);
+  let changed = false;
 
   if (selectedTool === "brush") {
     if (userGrid[index] === selectedColor) return;
 
     pushHistory();
     userGrid[index] = selectedColor;
+    changed = true;
   }
 
   if (selectedTool === "eraser") {
@@ -431,6 +557,7 @@ function applyTool(index) {
 
     pushHistory();
     userGrid[index] = 0;
+    changed = true;
   }
 
   if (selectedTool === "fill") {
@@ -440,7 +567,10 @@ function applyTool(index) {
 
     pushHistory();
     floodFill(index, originalColor, selectedColor);
+    changed = true;
   }
+
+  if (!changed) return;
 
   renderCanvas();
   updateProgress();
@@ -467,56 +597,113 @@ function floodFill(startIndex, fromColor, toColor) {
     const col = index % currentPuzzle.cols;
 
     if (row > 0) stack.push(index - currentPuzzle.cols);
-    if (row < currentPuzzle.rows - 1) stack.push(index + currentPuzzle.cols);
+    if (row < currentPuzzle.rows - 1) {
+      stack.push(index + currentPuzzle.cols);
+    }
     if (col > 0) stack.push(index - 1);
-    if (col < currentPuzzle.cols - 1) stack.push(index + 1);
+    if (col < currentPuzzle.cols - 1) {
+      stack.push(index + 1);
+    }
   }
 }
 
 function updateProgress() {
+  if (!currentPuzzle) return;
+
   let correct = 0;
   let total = 0;
 
-  currentPuzzle.cells.forEach((row, rowIndex) => {
-    row.split("").forEach((character, colIndex) => {
-      const index = rowIndex * currentPuzzle.cols + colIndex;
-      const target = character === "." ? 0 : Number(character);
+  for (let index = 0; index < userGrid.length; index++) {
+    const target = getTargetColor(index);
 
-      if (target !== 0) {
-        total++;
+    if (target !== 0) {
+      total++;
 
-        if (userGrid[index] === target) {
-          correct++;
-        }
+      if (userGrid[index] === target) {
+        correct++;
       }
-    });
-  });
+    }
+  }
 
-  const percent = total === 0 ? 0 : Math.round(correct / total * 100);
+  const percent = total === 0
+    ? 0
+    : Math.round((correct / total) * 100);
 
   progressFill.style.width = `${percent}%`;
   progressText.textContent = `${percent}% complete`;
 
   if (percent === 100) {
     saveCompletedArtwork();
-    showToast("Artwork completed! 🎉");
+
+    if (!completedToastShown) {
+      showToast("Artwork completed! 🎉");
+      completedToastShown = true;
+    }
+  } else {
+    completedToastShown = false;
   }
 }
 
+function exportCanvas(returnDataUrl = false) {
+  if (!currentPuzzle) return null;
+
+  const output = document.createElement("canvas");
+  const scale = 25;
+
+  output.width = currentPuzzle.cols * scale;
+  output.height = currentPuzzle.rows * scale;
+
+  const context = output.getContext("2d");
+
+  for (let index = 0; index < userGrid.length; index++) {
+    const row = Math.floor(index / currentPuzzle.cols);
+    const col = index % currentPuzzle.cols;
+    const colorIndex = userGrid[index];
+
+    context.fillStyle =
+      currentPuzzle.palette[colorIndex].hex;
+
+    context.fillRect(
+      col * scale,
+      row * scale,
+      scale,
+      scale
+    );
+  }
+
+  const dataUrl = output.toDataURL("image/png");
+
+  if (returnDataUrl) {
+    return dataUrl;
+  }
+
+  const link = document.createElement("a");
+  link.href = dataUrl;
+  link.download = `${currentPuzzle.id}-color-studio.png`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  showToast("PNG exported");
+  return dataUrl;
+}
+
 function saveCompletedArtwork() {
+  if (!currentPuzzle) return;
+
   const key = `colorStudioCompleted_${currentPuzzle.id}`;
-  const existing = localStorage.getItem(key);
-
-  if (existing) return;
-
   const dataUrl = exportCanvas(true);
-  localStorage.setItem(key, JSON.stringify({
+
+  if (!dataUrl) return;
+
+  const data = {
     name: currentPuzzle.name,
     difficulty: currentPuzzle.difficulty,
     image: dataUrl,
     date: Date.now()
-  }));
+  };
 
+  safeStorageSet(key, JSON.stringify(data));
   renderSavedArtwork();
 }
 
@@ -525,31 +712,64 @@ function renderSavedArtwork() {
 
   const completed = getAllPuzzles()
     .map(puzzle => {
-      const saved = localStorage.getItem(`colorStudioCompleted_${puzzle.id}`);
-      return saved ? JSON.parse(saved) : null;
+      const raw = safeStorageGet(
+        `colorStudioCompleted_${puzzle.id}`
+      );
+
+      if (!raw) return null;
+
+      try {
+        const item = JSON.parse(raw);
+
+        if (
+          item &&
+          typeof item.image === "string" &&
+          typeof item.name === "string"
+        ) {
+          return item;
+        }
+      } catch (error) {
+        console.warn("Invalid saved artwork:", error);
+      }
+
+      return null;
     })
     .filter(Boolean);
 
   if (completed.length === 0) {
-    savedList.innerHTML = `<p class="empty-note">Complete an artwork to save it here.</p>`;
+    savedList.innerHTML =
+      '<p class="empty-note">Complete an artwork to save it here.</p>';
     return;
   }
+
+  completed.sort((a, b) => (b.date || 0) - (a.date || 0));
 
   completed.forEach(item => {
     const div = document.createElement("div");
     div.className = "saved-item";
-    div.innerHTML = `
-      <img src="${item.image}" alt="${item.name}" />
-      <div class="saved-info">
-        <strong>${item.name}</strong>
-        <span>${item.difficulty}</span>
-      </div>
-    `;
+
+    const image = document.createElement("img");
+    image.src = item.image;
+    image.alt = item.name;
+
+    const info = document.createElement("div");
+    info.className = "saved-info";
+
+    const name = document.createElement("strong");
+    name.textContent = item.name;
+
+    const difficulty = document.createElement("span");
+    difficulty.textContent = item.difficulty || "Artwork";
+
+    info.append(name, difficulty);
+    div.append(image, info);
     savedList.appendChild(div);
   });
 }
 
 function undo() {
+  if (!currentPuzzle) return;
+
   if (history.length === 0) {
     showToast("Nothing to undo");
     return;
@@ -564,6 +784,8 @@ function undo() {
 }
 
 function redo() {
+  if (!currentPuzzle) return;
+
   if (redoHistory.length === 0) {
     showToast("Nothing to redo");
     return;
@@ -578,25 +800,26 @@ function redo() {
 }
 
 function useHint() {
+  if (!currentPuzzle) return;
+
   const unfinished = [];
 
-  currentPuzzle.cells.forEach((row, rowIndex) => {
-    row.split("").forEach((character, colIndex) => {
-      const index = rowIndex * currentPuzzle.cols + colIndex;
-      const target = character === "." ? 0 : Number(character);
+  for (let index = 0; index < userGrid.length; index++) {
+    const target = getTargetColor(index);
 
-      if (target !== 0 && userGrid[index] !== target) {
-        unfinished.push({ index, target });
-      }
-    });
-  });
+    if (target !== 0 && userGrid[index] !== target) {
+      unfinished.push({ index, target });
+    }
+  }
 
   if (unfinished.length === 0) {
     showToast("No hints needed!");
     return;
   }
 
-  const hint = unfinished[Math.floor(Math.random() * unfinished.length)];
+  const hint = unfinished[
+    Math.floor(Math.random() * unfinished.length)
+  ];
 
   pushHistory();
   userGrid[hint.index] = hint.target;
@@ -606,22 +829,26 @@ function useHint() {
   renderCanvas();
   updateProgress();
   saveCurrentArtwork();
+
   showToast("Hint used: one cell revealed");
 }
 
 function findNextUnfinished(autoSelect = false) {
+  if (!currentPuzzle) return;
+
   const unfinishedColors = [];
 
-  currentPuzzle.cells.forEach((row, rowIndex) => {
-    row.split("").forEach((character, colIndex) => {
-      const index = rowIndex * currentPuzzle.cols + colIndex;
-      const target = character === "." ? 0 : Number(character);
+  for (let index = 0; index < userGrid.length; index++) {
+    const target = getTargetColor(index);
 
-      if (target !== 0 && userGrid[index] !== target && !unfinishedColors.includes(target)) {
-        unfinishedColors.push(target);
-      }
-    });
-  });
+    if (
+      target !== 0 &&
+      userGrid[index] !== target &&
+      !unfinishedColors.includes(target)
+    ) {
+      unfinishedColors.push(target);
+    }
+  }
 
   if (unfinishedColors.length === 0) {
     showToast("All colors are complete!");
@@ -632,6 +859,15 @@ function findNextUnfinished(autoSelect = false) {
 
   if (autoSelect) {
     selectedColor = nextColor;
+    selectedTool = "brush";
+
+    document.querySelectorAll(".tool-btn[data-tool]").forEach(button => {
+      button.classList.toggle(
+        "active",
+        button.dataset.tool === "brush"
+      );
+    });
+
     renderPalette();
     renderCanvas();
     showToast(`Auto-selected Color ${nextColor}`);
@@ -641,106 +877,112 @@ function findNextUnfinished(autoSelect = false) {
 }
 
 function resetArtwork() {
-  if (!confirm("Reset this artwork? Your current progress will be cleared.")) return;
+  if (!currentPuzzle) return;
+
+  const confirmed = confirm(
+    "Reset this artwork? Your current progress will be cleared."
+  );
+
+  if (!confirmed) return;
 
   pushHistory();
-  userGrid = new Array(currentPuzzle.rows * currentPuzzle.cols).fill(0);
+  userGrid = new Array(
+    currentPuzzle.rows * currentPuzzle.cols
+  ).fill(0);
 
   renderCanvas();
   updateProgress();
   saveCurrentArtwork();
+
   showToast("Artwork reset");
-}
-
-function exportCanvas(returnDataUrl = false) {
-  const exportCanvasElement = document.createElement("canvas");
-  const scale = 25;
-
-  exportCanvasElement.width = currentPuzzle.cols * scale;
-  exportCanvasElement.height = currentPuzzle.rows * scale;
-
-  const context = exportCanvasElement.getContext("2d");
-
-  currentPuzzle.cells.forEach((row, rowIndex) => {
-    row.split("").forEach((character, colIndex) => {
-      const index = rowIndex * currentPuzzle.cols + colIndex;
-      const userColor = userGrid[index];
-
-      context.fillStyle = currentPuzzle.palette[userColor].hex;
-      context.fillRect(colIndex * scale, rowIndex * scale, scale, scale);
-    });
-  });
-
-  const dataUrl = exportCanvasElement.toDataURL("image/png");
-
-  if (returnDataUrl) {
-    return dataUrl;
-  }
-
-  const link = document.createElement("a");
-  link.href = dataUrl;
-  link.download = `${currentPuzzle.id}-color-studio.png`;
-  link.click();
-
-  showToast("PNG exported");
 }
 
 function updateZoomLabel() {
   document.getElementById("zoomLabel").textContent = `${zoom}%`;
 }
 
+/* Mode tabs */
 document.querySelectorAll(".mode-tab").forEach(button => {
   button.addEventListener("click", () => {
-    document.querySelectorAll(".mode-tab").forEach(item => item.classList.remove("active"));
+    document.querySelectorAll(".mode-tab").forEach(item => {
+      item.classList.remove("active");
+    });
+
     button.classList.add("active");
 
     currentMode = button.dataset.mode;
     renderGallery(currentMode);
 
     document.querySelectorAll(".filter-btn").forEach(filterButton => {
-      filterButton.classList.toggle("active", filterButton.dataset.filter === currentMode);
+      filterButton.classList.toggle(
+        "active",
+        filterButton.dataset.filter === currentMode
+      );
     });
   });
 });
 
+/* Gallery filters */
 document.querySelectorAll(".filter-btn").forEach(button => {
   button.addEventListener("click", () => {
-    document.querySelectorAll(".filter-btn").forEach(item => item.classList.remove("active"));
-    button.classList.add("active");
+    document.querySelectorAll(".filter-btn").forEach(item => {
+      item.classList.remove("active");
+    });
 
+    button.classList.add("active");
     renderGallery(button.dataset.filter);
+
+    if (button.dataset.filter !== "all") {
+      currentMode = button.dataset.filter;
+    }
   });
 });
 
+/* Drawing tools */
 document.querySelectorAll(".tool-btn[data-tool]").forEach(button => {
   button.addEventListener("click", () => {
-    document.querySelectorAll(".tool-btn[data-tool]").forEach(item => item.classList.remove("active"));
-    button.classList.add("active");
+    document.querySelectorAll(".tool-btn[data-tool]").forEach(item => {
+      item.classList.remove("active");
+    });
 
+    button.classList.add("active");
     selectedTool = button.dataset.tool;
   });
 });
 
+/* Main buttons */
 document.getElementById("backBtn").addEventListener("click", backToGallery);
 document.getElementById("undoBtn").addEventListener("click", undo);
 document.getElementById("redoBtn").addEventListener("click", redo);
 document.getElementById("hintBtn").addEventListener("click", useHint);
 document.getElementById("resetBtn").addEventListener("click", resetArtwork);
-document.getElementById("exportBtn").addEventListener("click", () => exportCanvas(false));
-document.getElementById("printBtn").addEventListener("click", () => window.print());
 
+document.getElementById("exportBtn").addEventListener("click", () => {
+  exportCanvas(false);
+});
+
+document.getElementById("printBtn").addEventListener("click", () => {
+  if (currentPuzzle) window.print();
+});
+
+/* Zoom controls */
 document.getElementById("zoomInBtn").addEventListener("click", () => {
+  if (!currentPuzzle) return;
+
   zoom = Math.min(200, zoom + 10);
   updateZoomLabel();
   renderCanvas();
 });
 
 document.getElementById("zoomOutBtn").addEventListener("click", () => {
+  if (!currentPuzzle) return;
+
   zoom = Math.max(50, zoom - 10);
   updateZoomLabel();
   renderCanvas();
 });
 
+/* Display settings */
 document.getElementById("showNumbers").addEventListener("change", event => {
   showNumbers = event.target.checked;
   renderCanvas();
@@ -756,6 +998,7 @@ document.getElementById("highlightColor").addEventListener("change", event => {
   renderCanvas();
 });
 
+/* Advanced palette controls */
 document.getElementById("autoNextBtn").addEventListener("click", () => {
   findNextUnfinished(true);
 });
@@ -765,11 +1008,14 @@ document.getElementById("nextUnfinishedBtn").addEventListener("click", () => {
 });
 
 document.getElementById("clearSelectionBtn").addEventListener("click", () => {
+  if (!currentPuzzle) return;
+
   selectedColor = 1;
   renderPalette();
   renderCanvas();
   showToast("Selection cleared");
 });
 
+/* Start the application */
 renderGallery("all");
 renderSavedArtwork();
