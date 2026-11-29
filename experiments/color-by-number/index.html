@@ -2,122 +2,234 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#f4f6fb" />
-  <meta name="description" content="Relax and create beautiful pixel artwork with Color Studio." />
-  <title>Color Studio — Pixel Coloring</title>
-  <link rel="stylesheet" href="style.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b0b10">
+  <meta name="description" content="Color Studio — a relaxing, free color-by-number experience with illustrated, mystery and pixel artwork.">
+  <title>Color Studio — Creative Coloring</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="app-header">
-    <div class="brand">
-      <div class="brand-icon">🎨</div>
-      <div>
-        <h1>Color Studio</h1>
-        <p>Relaxing coloring studio for every skill level</p>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="../../index.html" aria-label="Back to home">
+        <span class="brand-mark">◈</span>
+        <span class="brand-copy">
+          <strong>Color Studio</strong>
+          <small>YOUR CREATIVE SPACE</small>
+        </span>
+      </a>
+
+      <div class="topbar-right">
+        <span class="free-label"><span></span> Free to create</span>
+        <button class="icon-button" id="themeToggle" aria-label="Toggle theme" title="Toggle theme">◐</button>
       </div>
-    </div>
+    </header>
 
-    <nav class="mode-tabs" aria-label="Artwork categories">
-      <button class="mode-tab active" data-mode="easy">Easy Pixel</button>
-      <button class="mode-tab" data-mode="advanced">Advanced Pixel Art</button>
-      <button class="mode-tab" data-mode="classic">Classic Illustrated</button>
-    </nav>
-  </header>
-
-  <main class="app-main">
-    <section class="gallery-section">
-      <div class="section-head">
-        <h2>Choose an artwork</h2>
-        <div class="gallery-filters" aria-label="Filter artwork">
-          <button class="filter-btn active" data-filter="all">All</button>
-          <button class="filter-btn" data-filter="easy">Easy</button>
-          <button class="filter-btn" data-filter="advanced">Advanced</button>
-          <button class="filter-btn" data-filter="classic">Classic</button>
-        </div>
-      </div>
-
-      <div class="gallery" id="gallery"></div>
-    </section>
-
-    <section class="studio-section hidden" id="studio">
-      <div class="studio-top">
-        <button class="back-btn" id="backBtn">← Back to gallery</button>
-        <h2 id="artworkTitle">Artwork</h2>
-        <div class="progress-wrap">
-          <div class="progress-bar">
-            <div class="progress-fill" id="progressFill"></div>
-          </div>
-          <span id="progressText">0% complete</span>
-        </div>
-      </div>
-
-      <div class="studio-layout">
-        <aside class="palette-panel">
-          <h3>Colors</h3>
-          <div class="palette" id="palette"></div>
-
-          <div class="palette-actions">
-            <button class="small-btn" id="autoNextBtn">Auto-select next</button>
-            <button class="small-btn" id="nextUnfinishedBtn">Next unfinished</button>
-            <button class="small-btn danger" id="clearSelectionBtn">Clear selection</button>
-          </div>
-        </aside>
-
-        <div class="canvas-panel">
-          <div class="canvas-tools">
-            <button class="tool-btn active" data-tool="brush" title="Color brush">🖌️ Brush</button>
-            <button class="tool-btn" data-tool="eraser" title="Eraser">🧽 Eraser</button>
-            <button class="tool-btn" data-tool="fill" title="Fill area">🪣 Fill</button>
-            <button class="tool-btn" id="undoBtn" title="Undo">↩️ Undo</button>
-            <button class="tool-btn" id="redoBtn" title="Redo">↪️ Redo</button>
-            <button class="tool-btn" id="hintBtn" title="Reveal one cell">💡 Hint</button>
-          </div>
-
-          <div class="canvas-view">
-            <div class="pixel-canvas" id="pixelCanvas" aria-label="Coloring grid"></div>
-          </div>
-
-          <div class="canvas-footer">
-            <button class="small-btn" id="zoomOutBtn">− Zoom out</button>
-            <span id="zoomLabel">100%</span>
-            <button class="small-btn" id="zoomInBtn">+ Zoom in</button>
-            <button class="small-btn" id="resetBtn">Reset artwork</button>
+    <main>
+      <section class="intro-section" id="introSection">
+        <div class="intro-copy">
+          <span class="eyebrow">A LITTLE SPACE TO UNWIND</span>
+          <h1>Make time for<br><span>colour.</span></h1>
+          <p>Explore beautiful illustrations, discover hidden pictures and bring every detail to life — one colour at a time.</p>
+          <div class="intro-stats">
+            <div><strong id="artCount">30+</strong><span>ARTWORKS</span></div>
+            <i></i>
+            <div><strong>03</strong><span>COLORING MODES</span></div>
+            <i></i>
+            <div><strong>100%</strong><span>FREE</span></div>
           </div>
         </div>
+        <div class="intro-art" aria-hidden="true">
+          <div class="art-orbit orbit-one"></div>
+          <div class="art-orbit orbit-two"></div>
+          <div class="art-swatch swatch-one"></div>
+          <div class="art-swatch swatch-two"></div>
+          <div class="art-swatch swatch-three"></div>
+          <div class="art-swatch swatch-four"></div>
+          <div class="art-center">✿</div>
+          <span class="orbit-note note-one">01 — CREATE</span>
+          <span class="orbit-note note-two">02 — RELAX</span>
+        </div>
+      </section>
 
-        <aside class="settings-panel">
-          <h3>View &amp; export</h3>
-
-          <label class="toggle-row">
-            <input type="checkbox" id="showNumbers" checked />
-            <span>Show color numbers</span>
-          </label>
-
-          <label class="toggle-row">
-            <input type="checkbox" id="showGrid" checked />
-            <span>Show pixel grid</span>
-          </label>
-
-          <label class="toggle-row">
-            <input type="checkbox" id="highlightColor" checked />
-            <span>Highlight selected color</span>
-          </label>
-
-          <div class="export-actions">
-            <button class="primary-btn" id="exportBtn">Export PNG</button>
-            <button class="secondary-btn" id="printBtn">Print</button>
+      <section class="mode-section">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">FIND YOUR FLOW</span>
+            <h2>Choose your experience</h2>
           </div>
+          <span class="section-note">THREE WAYS TO COLOUR</span>
+        </div>
 
-          <div class="saved-section">
-            <h3>Saved artwork</h3>
+        <div class="mode-grid">
+          <button class="mode-card selected" data-mode="classic">
+            <span class="mode-number">01</span>
+            <span class="mode-symbol classic-symbol">✿</span>
+            <span class="mode-card-copy">
+              <strong>Classic</strong>
+              <small>Illustrated regions & detailed scenes</small>
+            </span>
+            <span class="mode-arrow">↗</span>
+          </button>
+          <button class="mode-card" data-mode="mystery">
+            <span class="mode-number">02</span>
+            <span class="mode-symbol mystery-symbol">✧</span>
+            <span class="mode-card-copy">
+              <strong>Mystery</strong>
+              <small>Reveal a hidden picture with colour</small>
+            </span>
+            <span class="mode-arrow">↗</span>
+          </button>
+          <button class="mode-card" data-mode="pixel">
+            <span class="mode-number">03</span>
+            <span class="mode-symbol pixel-symbol">▦</span>
+            <span class="mode-card-copy">
+              <strong>Pixel Art</strong>
+              <small>Fill grids, one numbered cell at a time</small>
+            </span>
+            <span class="mode-arrow">↗</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="gallery-section" id="gallerySection">
+        <div class="section-heading gallery-heading">
+          <div>
+            <span class="eyebrow">THE COLLECTION</span>
+            <h2>Find your next artwork</h2>
+            <p class="section-description" id="modeDescription">Relax with illustrated designs made for every skill level.</p>
+          </div>
+          <div class="gallery-count"><strong id="visibleCount">0</strong><span>DESIGNS</span></div>
+        </div>
+
+        <div class="gallery-controls">
+          <label class="search-box">
+            <span>⌕</span>
+            <input id="searchInput" type="search" placeholder="Search artwork..." autocomplete="off">
+            <kbd>/</kbd>
+          </label>
+          <div class="filter-group" id="categoryFilters">
+            <button class="filter-chip active" data-category="all">All</button>
+            <button class="filter-chip" data-category="animals">Animals</button>
+            <button class="filter-chip" data-category="nature">Nature</button>
+            <button class="filter-chip" data-category="patterns">Patterns</button>
+            <button class="filter-chip" data-category="places">Places</button>
+            <button class="filter-chip" data-category="fantasy">Fantasy</button>
+          </div>
+          <div class="filter-group difficulty-filters">
+            <button class="filter-chip active" data-difficulty="all">All levels</button>
+            <button class="filter-chip" data-difficulty="easy">Easy</button>
+            <button class="filter-chip" data-difficulty="advanced">Advanced</button>
+          </div>
+          <button class="filter-chip favorites-filter" id="favoritesFilter">♡ Favorites</button>
+        </div>
+
+        <div class="continue-section hidden" id="continueSection">
+          <div class="continue-heading">
+            <div><span class="eyebrow">PICK UP WHERE YOU LEFT OFF</span><h3>Continue creating</h3></div>
+          </div>
+          <div class="continue-list" id="continueList"></div>
+        </div>
+
+        <div class="gallery" id="gallery" aria-live="polite"></div>
+        <div class="empty-state hidden" id="emptyState">
+          <span>✧</span>
+          <h3>No artwork found</h3>
+          <p>Try another search or choose a different filter.</p>
+          <button class="secondary-button" id="clearFiltersBtn">Clear filters</button>
+        </div>
+      </section>
+
+      <section class="studio-section hidden" id="studioSection">
+        <div class="studio-heading">
+          <button class="back-button" id="backBtn">← <span>Collection</span></button>
+          <div class="studio-title">
+            <span class="eyebrow" id="studioModeLabel">CLASSIC COLORING</span>
+            <h2 id="artworkTitle">Artwork title</h2>
+          </div>
+          <div class="studio-progress">
+            <div class="progress-copy"><span>YOUR PROGRESS</span><strong id="progressText">0%</strong></div>
+            <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+          </div>
+        </div>
+
+        <div class="studio-layout">
+          <aside class="studio-sidebar palette-sidebar">
+            <div class="panel-heading">
+              <div><span class="eyebrow">COLOUR GUIDE</span><h3>Your palette</h3></div>
+              <span class="palette-total" id="paletteTotal">0 COLORS</span>
+            </div>
+            <div class="selected-color" id="selectedColor">
+              <span class="selected-dot"></span>
+              <span><strong id="selectedColorName">Choose a color</strong><small id="selectedColorHint">Select a number below</small></span>
+            </div>
+            <div class="palette-list" id="palette"></div>
+            <div class="palette-help" id="paletteHelp">Choose a numbered colour, then tap matching areas in the artwork.</div>
+            <button class="text-button" id="nextColorBtn">Next unfinished colour ↗</button>
+          </aside>
+
+          <section class="artwork-workspace">
+            <div class="workspace-toolbar">
+              <div class="tool-group">
+                <button class="tool-button active" data-tool="fill" title="Fill regions">◩ <span>Fill</span></button>
+                <button class="tool-button" data-tool="brush" title="Brush mode">✎ <span>Brush</span></button>
+                <button class="tool-button" data-tool="eraser" title="Erase a region">⌫ <span>Eraser</span></button>
+              </div>
+              <div class="tool-group">
+                <button class="tool-button" id="undoBtn" title="Undo">↶ <span>Undo</span></button>
+                <button class="tool-button" id="redoBtn" title="Redo">↷ <span>Redo</span></button>
+                <button class="tool-button" id="hintBtn" title="Reveal a matching area">✧ <span>Hint</span></button>
+              </div>
+            </div>
+
+            <div class="artwork-stage" id="artworkStage">
+              <div class="artwork-canvas" id="artworkCanvas"></div>
+              <div class="stage-message hidden" id="stageMessage"></div>
+            </div>
+
+            <div class="workspace-footer">
+              <div class="zoom-controls">
+                <button class="zoom-button" id="zoomOutBtn" aria-label="Zoom out">−</button>
+                <span id="zoomLabel">100%</span>
+                <button class="zoom-button" id="zoomInBtn" aria-label="Zoom in">+</button>
+              </div>
+              <div class="footer-actions">
+                <label class="view-toggle"><input type="checkbox" id="showNumbers" checked><span>Numbers</span></label>
+                <label class="view-toggle" id="gridToggle"><input type="checkbox" id="showGrid" checked><span>Grid</span></label>
+                <button class="text-button" id="resetBtn">Reset</button>
+                <button class="export-button" id="exportBtn">↓ Export PNG</button>
+              </div>
+            </div>
+          </section>
+
+          <aside class="studio-sidebar details-sidebar">
+            <div class="panel-heading">
+              <div><span class="eyebrow">YOUR SESSION</span><h3>Artwork details</h3></div>
+            </div>
+            <div class="detail-preview" id="detailPreview"></div>
+            <div class="detail-meta">
+              <div><span>DIFFICULTY</span><strong id="detailDifficulty">Easy</strong></div>
+              <div><span>COLOURS</span><strong id="detailColors">0</strong></div>
+              <div><span>COMPLETED</span><strong id="detailCompleted">0 / 0</strong></div>
+            </div>
+            <div class="session-divider"></div>
+            <div class="panel-heading saved-heading"><div><span class="eyebrow">YOUR LIBRARY</span><h3>Saved progress</h3></div></div>
             <div class="saved-list" id="savedList"></div>
-          </div>
-        </aside>
-      </div>
-    </section>
-  </main>
+            <button class="text-button full-width" id="backToGalleryBtn">Browse more artwork →</button>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>COLOR STUDIO <i>✳</i> MADE FOR SLOW MOMENTS</span>
+      <span>FREE CREATIVE EXPERIMENT</span>
+    </footer>
+  </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
