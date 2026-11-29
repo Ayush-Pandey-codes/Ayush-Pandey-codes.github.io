@@ -1,3 +1,4 @@
+
 :root {
   --bg: #f4f6fb;
   --panel: #ffffff;
@@ -17,6 +18,10 @@
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
@@ -26,9 +31,15 @@ body {
 }
 
 button {
-  font-family: inherit;
+  font: inherit;
   cursor: pointer;
   border: none;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid rgba(91, 91, 214, 0.35);
+  outline-offset: 3px;
 }
 
 .hidden {
@@ -63,6 +74,7 @@ button {
   border-radius: 15px;
   background: linear-gradient(135deg, #6a5cff, #ff7a59);
   color: white;
+  flex-shrink: 0;
 }
 
 .brand h1 {
@@ -92,6 +104,11 @@ button {
   font-weight: 600;
   font-size: 14px;
   transition: 0.2s;
+  white-space: nowrap;
+}
+
+.mode-tab:hover {
+  color: var(--primary);
 }
 
 .mode-tab.active {
@@ -101,6 +118,7 @@ button {
 }
 
 .app-main {
+  width: 100%;
   max-width: 1320px;
   margin: 0 auto;
   padding: 28px 24px 60px;
@@ -132,6 +150,12 @@ button {
   color: var(--muted);
   font-weight: 600;
   font-size: 13px;
+  transition: 0.2s;
+}
+
+.filter-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
 .filter-btn.active {
@@ -152,11 +176,12 @@ button {
   border-radius: var(--radius);
   padding: 18px;
   box-shadow: var(--shadow);
-  transition: 0.2s;
+  transition: transform 0.2s, box-shadow 0.2s;
 }
 
 .art-card:hover {
   transform: translateY(-3px);
+  box-shadow: 0 14px 34px rgba(31, 36, 48, 0.12);
 }
 
 .art-preview {
@@ -183,6 +208,7 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
 }
 
 .badge {
@@ -215,6 +241,11 @@ button {
   color: white;
   font-weight: 600;
   font-size: 13px;
+  transition: background 0.2s;
+}
+
+.open-btn:hover {
+  background: var(--primary-dark);
 }
 
 .studio-section {
@@ -240,6 +271,10 @@ button {
   padding: 10px 16px;
   border-radius: 10px;
   font-weight: 600;
+}
+
+.back-btn:hover {
+  background: #e3e7f2;
 }
 
 .studio-top h2 {
@@ -273,12 +308,14 @@ button {
   font-size: 13px;
   color: var(--muted);
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .studio-layout {
   display: grid;
   grid-template-columns: 230px minmax(0, 1fr) 250px;
   gap: 20px;
+  align-items: start;
 }
 
 .palette-panel,
@@ -287,6 +324,7 @@ button {
   border: 1px solid var(--line);
   border-radius: 16px;
   padding: 16px;
+  min-width: 0;
 }
 
 .palette-panel h3,
@@ -297,17 +335,22 @@ button {
 
 .palette {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 
 .color-swatch {
+  min-width: 0;
   border: 2px solid transparent;
   border-radius: 12px;
   padding: 8px;
   background: white;
   text-align: center;
   transition: 0.15s;
+}
+
+.color-swatch:hover {
+  transform: translateY(-2px);
 }
 
 .color-swatch.active {
@@ -320,11 +363,13 @@ button {
   height: 34px;
   border-radius: 8px;
   margin-bottom: 6px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
 }
 
 .color-name {
   font-size: 11px;
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .color-number {
@@ -346,6 +391,7 @@ button {
   font-size: 12px;
   font-weight: 600;
   color: var(--ink);
+  transition: 0.2s;
 }
 
 .small-btn:hover {
@@ -375,6 +421,11 @@ button {
   color: var(--ink);
   font-size: 13px;
   font-weight: 600;
+  transition: 0.2s;
+}
+
+.tool-btn:hover {
+  background: #e2e6f2;
 }
 
 .tool-btn.active {
@@ -384,8 +435,9 @@ button {
 
 .canvas-view {
   min-height: 420px;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: #eef1f8;
   border-radius: 16px;
   padding: 20px;
@@ -394,8 +446,10 @@ button {
 
 .pixel-canvas {
   display: grid;
+  flex: 0 0 auto;
   background: white;
   border-radius: 8px;
+  overflow: hidden;
   box-shadow: 0 6px 20px rgba(31, 36, 48, 0.10);
 }
 
@@ -404,11 +458,13 @@ button {
   place-items: center;
   font-size: 9px;
   font-weight: 800;
-  color: rgba(0, 0, 0, 0.45);
+  color: rgba(0, 0, 0, 0.55);
   user-select: none;
   cursor: pointer;
-  border-right: 1px solid rgba(0, 0, 0, 0.06);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  border-right: 1px solid rgba(0, 0, 0, 0.08);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  min-width: 0;
+  min-height: 0;
 }
 
 .pixel.no-grid {
@@ -444,6 +500,13 @@ button {
   font-size: 13px;
   font-weight: 600;
   color: var(--ink);
+  cursor: pointer;
+}
+
+.toggle-row input {
+  accent-color: var(--primary);
+  width: 16px;
+  height: 16px;
 }
 
 .export-actions {
@@ -458,6 +521,7 @@ button {
   background: var(--primary);
   color: white;
   font-weight: 700;
+  transition: background 0.2s;
 }
 
 .primary-btn:hover {
@@ -472,6 +536,11 @@ button {
   font-weight: 700;
 }
 
+.secondary-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
 .saved-section {
   margin-top: 20px;
 }
@@ -479,7 +548,7 @@ button {
 .saved-list {
   display: grid;
   gap: 10px;
-  max-height: 220px;
+  max-height: 260px;
   overflow: auto;
 }
 
@@ -491,6 +560,7 @@ button {
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 8px;
+  min-width: 0;
 }
 
 .saved-item img {
@@ -498,6 +568,7 @@ button {
   height: 44px;
   border-radius: 7px;
   object-fit: cover;
+  flex-shrink: 0;
 }
 
 .saved-info {
@@ -507,6 +578,7 @@ button {
 .saved-info strong {
   display: block;
   font-size: 12px;
+  overflow-wrap: anywhere;
 }
 
 .saved-info span {
@@ -536,6 +608,8 @@ button {
   pointer-events: none;
   transition: 0.25s;
   z-index: 100;
+  max-width: calc(100vw - 32px);
+  text-align: center;
 }
 
 .toast.show {
@@ -545,11 +619,185 @@ button {
 
 @media (max-width: 1050px) {
   .studio-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .app-header {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .palette {
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  }
+
+  .palette-actions {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  }
+
+  .saved-list {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .app-header {
+    padding: 18px 16px;
+    gap: 16px;
+  }
+
+  .brand h1 {
+    font-size: 20px;
+  }
+
+  .mode-tabs {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .mode-tab {
+    flex: 1 0 auto;
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+
+  .app-main {
+    padding: 20px 12px 40px;
+  }
+
+  .section-head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .gallery-filters {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    flex: 1;
+  }
+
+  .studio-section {
+    padding: 14px;
+  }
+
+  .studio-top {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .studio-top h2 {
+    order: -1;
+  }
+
+  .progress-wrap {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .progress-bar {
+    flex: 1;
+    width: auto;
+  }
+
+  .canvas-tools {
+    gap: 6px;
+  }
+
+  .tool-btn {
+    padding: 9px 10px;
+    font-size: 12px;
+  }
+
+  .canvas-view {
+    min-height: 280px;
+    padding: 10px;
+    justify-content: flex-start;
+  }
+
+  .canvas-footer {
+    justify-content: flex-start;
+  }
+
+  .palette {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .gallery {
+    grid-template-columns: 1fr;
+  }
+
+  .palette {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .canvas-tools .tool-btn {
+    flex: 1 1 auto;
+  }
+
+  .canvas-view {
+    min-height: 240px;
+  }
+}
+
+/* Print the artwork without the application controls */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  body {
+    background: white;
+  }
+
+  .app-header,
+  .gallery-section,
+  .back-btn,
+  .palette-panel,
+  .settings-panel,
+  .canvas-tools,
+  .canvas-footer,
+  .toast {
+    display: none !important;
+  }
+
+  .app-main {
+    max-width: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .studio-section {
+    display: block !important;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+  }
+
+  .studio-top {
+    justify-content: center;
+  }
+
+  .progress-wrap {
+    display: none;
+  }
+
+  .canvas-view {
+    min-height: 0;
+    padding: 0;
+    overflow: visible;
+    background: white;
+    display: flex;
+    justify-content: center;
+  }
+
+  .pixel-canvas {
+    box-shadow: none;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
 }
