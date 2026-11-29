@@ -1,13 +1,15 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Color Studio</title>
+  <meta name="theme-color" content="#f4f6fb" />
+  <meta name="description" content="Relax and create beautiful pixel artwork with Color Studio." />
+  <title>Color Studio — Pixel Coloring</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">🎨</div>
@@ -17,7 +19,7 @@
       </div>
     </div>
 
-    <nav class="mode-tabs">
+    <nav class="mode-tabs" aria-label="Artwork categories">
       <button class="mode-tab active" data-mode="easy">Easy Pixel</button>
       <button class="mode-tab" data-mode="advanced">Advanced Pixel Art</button>
       <button class="mode-tab" data-mode="classic">Classic Illustrated</button>
@@ -25,11 +27,10 @@
   </header>
 
   <main class="app-main">
-
     <section class="gallery-section">
       <div class="section-head">
         <h2>Choose an artwork</h2>
-        <div class="gallery-filters">
+        <div class="gallery-filters" aria-label="Filter artwork">
           <button class="filter-btn active" data-filter="all">All</button>
           <button class="filter-btn" data-filter="easy">Easy</button>
           <button class="filter-btn" data-filter="advanced">Advanced</button>
@@ -53,7 +54,6 @@
       </div>
 
       <div class="studio-layout">
-
         <aside class="palette-panel">
           <h3>Colors</h3>
           <div class="palette" id="palette"></div>
@@ -76,7 +76,7 @@
           </div>
 
           <div class="canvas-view">
-            <div class="pixel-canvas" id="pixelCanvas"></div>
+            <div class="pixel-canvas" id="pixelCanvas" aria-label="Coloring grid"></div>
           </div>
 
           <div class="canvas-footer">
@@ -88,7 +88,7 @@
         </div>
 
         <aside class="settings-panel">
-          <h3>View & export</h3>
+          <h3>View &amp; export</h3>
 
           <label class="toggle-row">
             <input type="checkbox" id="showNumbers" checked />
@@ -115,13 +115,11 @@
             <div class="saved-list" id="savedList"></div>
           </div>
         </aside>
-
       </div>
     </section>
-
   </main>
 
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="script.js"></script>
 </body>
