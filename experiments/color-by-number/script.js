@@ -2,130 +2,139 @@
 "use strict";
 
 /* =========================================================
-   COLOR STUDIO
-   Free, browser-based coloring app.
-   ========================================================= */
+   COLOR STUDIO — COMPLETE SCRIPT
+   Modes: Classic, Mystery, Pixel Art
+   Features: Gallery, favorites, filters, coloring,
+   hints, undo/redo, saved progress, zoom and PNG export.
+========================================================= */
 
-const $ = (selector) => document.querySelector(selector);
-const $$ = (selector) => [...document.querySelectorAll(selector)];
+const $ = selector => document.querySelector(selector);
+const $$ = selector => [...document.querySelectorAll(selector)];
 
 const canvas = $("#artworkCanvas");
+
+if (!canvas) {
+  throw new Error("Color Studio: #artworkCanvas was not found in index.html.");
+}
+
 const ctx = canvas.getContext("2d");
 
 const STORAGE = {
-  progress: "color-studio-progress-v1",
-  favorites: "color-studio-favorites-v1",
-  recent: "color-studio-recent-v1"
+  favorites: "color-studio-favorites",
+  progress: "color-studio-progress"
 };
 
 const COLORS = [
-  { name: "Rose", hex: "#ef7894" },
-  { name: "Coral", hex: "#f28b70" },
-  { name: "Orange", hex: "#efa34f" },
-  { name: "Sunshine", hex: "#f1cf65" },
-  { name: "Mint", hex: "#83c9a8" },
-  { name: "Green", hex: "#5caa7d" },
-  { name: "Sky", hex: "#78b9e8" },
-  { name: "Blue", hex: "#638bd8" },
-  { name: "Lavender", hex: "#a58bdb" },
-  { name: "Violet", hex: "#8564b8" },
-  { name: "Brown", hex: "#a7795b" },
-  { name: "Charcoal", hex: "#55545d" },
-  { name: "Cream", hex: "#f4e7cf" },
-  { name: "White", hex: "#ffffff" }
+  { name: "Rose", hex: "#F28BA8" },
+  { name: "Coral", hex: "#F47C68" },
+  { name: "Orange", hex: "#F5AD63" },
+  { name: "Sunshine", hex: "#F6D46B" },
+  { name: "Leaf", hex: "#83B98B" },
+  { name: "Mint", hex: "#9BD7C0" },
+  { name: "Sky", hex: "#83BDE8" },
+  { name: "Blue", hex: "#658BCE" },
+  { name: "Lavender", hex: "#A994E9" },
+  { name: "Violet", hex: "#8065C9" },
+  { name: "Brown", hex: "#A77B62" },
+  { name: "Dark", hex: "#514B5B" }
 ];
 
 const ARTWORKS = [
-  { id: "cat", title: "Sleepy Cat", category: "animals", difficulty: "easy", mode: "classic", colors: 8, icon: "🐱", description: "A peaceful little cat." },
-  { id: "heart", title: "Lovely Hearts", category: "patterns", difficulty: "easy", mode: "classic", colors: 6, icon: "♡", description: "A collection of sweet hearts." },
-  { id: "flower", title: "Garden Flower", category: "nature", difficulty: "easy", mode: "classic", colors: 8, icon: "✿", description: "A flower ready for color." },
-  { id: "butterfly", title: "Butterfly Dreams", category: "nature", difficulty: "easy", mode: "classic", colors: 8, icon: "🦋", description: "A butterfly with patterned wings." },
-  { id: "fox", title: "Woodland Fox", category: "animals", difficulty: "advanced", mode: "classic", colors: 12, icon: "🦊", description: "A detailed woodland friend." },
-  { id: "mandala", title: "Floral Mandala", category: "patterns", difficulty: "advanced", mode: "classic", colors: 12, icon: "❋", description: "A detailed symmetrical pattern." },
-  { id: "mountain", title: "Mountain Escape", category: "nature", difficulty: "advanced", mode: "classic", colors: 12, icon: "△", description: "A peaceful mountain landscape." },
-  { id: "castle", title: "Fantasy Castle", category: "fantasy", difficulty: "advanced", mode: "classic", colors: 12, icon: "♜", description: "A castle from a storybook." },
-
-  { id: "mystery-cat", title: "Hidden Cat", category: "animals", difficulty: "easy", mode: "mystery", colors: 8, icon: "?", description: "Reveal the hidden cat one piece at a time." },
-  { id: "mystery-flower", title: "Secret Bloom", category: "nature", difficulty: "easy", mode: "mystery", colors: 8, icon: "?", description: "A flower is waiting to be discovered." },
-  { id: "mystery-fox", title: "Hidden Fox", category: "animals", difficulty: "advanced", mode: "mystery", colors: 12, icon: "?", description: "Reveal a mysterious woodland animal." },
-  { id: "mystery-mandala", title: "Secret Mandala", category: "patterns", difficulty: "advanced", mode: "mystery", colors: 12, icon: "?", description: "Uncover a detailed hidden pattern." },
-
-  { id: "pixel-heart", title: "Pixel Heart", category: "patterns", difficulty: "easy", mode: "pixel", colors: 6, icon: "♥", description: "Build a heart one pixel at a time." },
-  { id: "pixel-flower", title: "Pixel Flower", category: "nature", difficulty: "easy", mode: "pixel", colors: 8, icon: "✿", description: "A cheerful pixel flower." },
-  { id: "pixel-cat", title: "Pixel Kitty", category: "animals", difficulty: "advanced", mode: "pixel", colors: 8, icon: "🐈", description: "A cute cat made from squares." },
-  { id: "pixel-mountain", title: "Pixel Mountains", category: "nature", difficulty: "advanced", mode: "pixel", colors: 10, icon: "▥", description: "A tiny pixel landscape." }
+  {
+    id: "happy-cat",
+    title: "Happy Cat",
+    category: "animals",
+    difficulty: "easy",
+    type: "cat",
+    colors: [0, 3, 4, 7, 10, 11]
+  },
+  {
+    id: "pretty-flower",
+    title: "Pretty Flower",
+    category: "nature",
+    difficulty: "easy",
+    type: "flower",
+    colors: [0, 2, 3, 4, 5, 11]
+  },
+  {
+    id: "butterfly",
+    title: "Dreamy Butterfly",
+    category: "nature",
+    difficulty: "easy",
+    type: "butterfly",
+    colors: [0, 2, 3, 4, 6, 8]
+  },
+  {
+    id: "little-heart",
+    title: "Sweet Hearts",
+    category: "patterns",
+    difficulty: "easy",
+    type: "hearts",
+    colors: [0, 1, 3, 6, 8]
+  },
+  {
+    id: "mandala",
+    title: "Floral Mandala",
+    category: "patterns",
+    difficulty: "advanced",
+    type: "mandala",
+    colors: [0, 2, 3, 4, 6, 8, 9, 11]
+  },
+  {
+    id: "fox",
+    title: "Woodland Fox",
+    category: "animals",
+    difficulty: "advanced",
+    type: "fox",
+    colors: [0, 2, 3, 4, 6, 10, 11]
+  },
+  {
+    id: "garden",
+    title: "Secret Garden",
+    category: "nature",
+    difficulty: "advanced",
+    type: "garden",
+    colors: [0, 2, 3, 4, 5, 6, 8, 11]
+  },
+  {
+    id: "castle",
+    title: "Fantasy Castle",
+    category: "fantasy",
+    difficulty: "advanced",
+    type: "castle",
+    colors: [0, 2, 3, 4, 6, 7, 8, 9, 11]
+  }
 ];
 
-const PIXEL_PATTERNS = {
-  "pixel-heart": [
-    "001110011100",
-    "011111111110",
-    "111111111111",
-    "111111111111",
-    "011111111110",
-    "001111111100",
-    "000111111000",
-    "000011110000",
-    "000001100000"
-  ],
-  "pixel-flower": [
-    "000011110000",
-    "000111111000",
-    "001111111100",
-    "000111111000",
-    "000011110000",
-    "000001100000",
-    "001001100100",
-    "000111111000",
-    "000011110000",
-    "000011110000",
-    "000110011000"
-  ],
-  "pixel-cat": [
-    "110000000011",
-    "111000000111",
-    "111100001111",
-    "011111111110",
-    "001111111100",
-    "001101101100",
-    "001111111100",
-    "000111111000",
-    "000011110000",
-    "000110011000",
-    "001100001100"
-  ],
-  "pixel-mountain": [
-    "000000110000",
-    "000001111000",
-    "000011111100",
-    "000111111110",
-    "001111111111",
-    "011111111111",
-    "111111111111",
-    "222222222222",
-    "333333333333",
-    "333344443333",
-    "444444444444"
-  ]
-};
+/* =========================================================
+   STATE
+========================================================= */
 
 let currentMode = "classic";
 let currentArtwork = null;
+let currentTool = "fill";
 let selectedColor = 0;
-let selectedTool = "fill";
+
 let showNumbers = true;
 let showGrid = false;
 let zoom = 1;
+
+let favorites = loadJSON(STORAGE.favorites, []);
+let progressData = loadJSON(STORAGE.progress, {});
+
 let regions = [];
 let pixelCells = [];
+
 let history = [];
-let historyIndex = -1;
-let favorites = loadJSON(STORAGE.favorites, []);
-let savedProgress = loadJSON(STORAGE.progress, {});
-let recentArtwork = loadJSON(STORAGE.recent, []);
+let redoStack = [];
+
 let activeCategory = "all";
 let favoritesOnly = false;
-let painting = false;
+let toastTimer = null;
+
+/* =========================================================
+   HELPERS
+========================================================= */
 
 function loadJSON(key, fallback) {
   try {
@@ -136,728 +145,1856 @@ function loadJSON(key, fallback) {
   }
 }
 
-function saveJSON(key, value) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    showToast("Browser storage is full.");
-  }
+function saveProgress() {
+  localStorage.setItem(STORAGE.progress, JSON.stringify(progressData));
+}
+
+function saveFavorites() {
+  localStorage.setItem(STORAGE.favorites, JSON.stringify(favorites));
+}
+
+function capitalize(value) {
+  return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
 function showToast(message) {
   const toast = $("#toast");
   if (!toast) return;
+
   toast.textContent = message;
   toast.classList.add("show");
-  clearTimeout(showToast.timer);
-  showToast.timer = setTimeout(() => toast.classList.remove("show"), 2400);
+
+  clearTimeout(toastTimer);
+
+  toastTimer = setTimeout(() => {
+    toast.classList.remove("show");
+  }, 2300);
 }
 
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, (char) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[char]);
+function getProgressKey() {
+  return currentArtwork
+    ? `${currentMode}-${currentArtwork.id}`
+    : "";
 }
 
-function artworkById(id) {
-  return ARTWORKS.find((art) => art.id === id);
+function getSavedState() {
+  return progressData[getProgressKey()] || {};
 }
 
-function artworkProgress(id) {
-  const data = savedProgress[id];
-  if (!data) return 0;
-  if (data.mode === "pixel") {
-    const total = data.cells?.length || 0;
-    return total ? Math.round(data.cells.filter(Boolean).length / total * 100) : 0;
-  }
-  const total = data.regions?.length || 0;
-  return total ? Math.round(data.regions.filter((item) => item !== null).length / total * 100) : 0;
-}
-
-function renderGallery() {
-  const query = ($("#searchInput").value || "").trim().toLowerCase();
-  const level = $("#difficultyFilter").value;
-
-  const filtered = ARTWORKS.filter((art) => {
-    const matchesMode = art.mode === currentMode;
-    const matchesCategory = activeCategory === "all" || art.category === activeCategory;
-    const matchesLevel = level === "all" || art.difficulty === level;
-    const matchesFavorite = !favoritesOnly || favorites.includes(art.id);
-    const matchesSearch = `${art.title} ${art.category} ${art.description}`.toLowerCase().includes(query);
-    return matchesMode && matchesCategory && matchesLevel && matchesFavorite && matchesSearch;
-  });
-
-  $("#gallery").innerHTML = filtered.map((art) => {
-    const progress = artworkProgress(art.id);
-    const favorite = favorites.includes(art.id);
-    return `
-      <article class="artwork-card" data-artwork="${art.id}">
-        <button class="artwork-favorite ${favorite ? "is-favorite" : ""}" data-favorite="${art.id}" type="button" aria-label="Toggle favorite">${favorite ? "♥" : "♡"}</button>
-        <button class="artwork-open" data-open="${art.id}" type="button">
-          <span class="artwork-thumb ${art.mode}-thumb ${art.id}">
-            <span class="thumb-icon">${escapeHTML(art.icon)}</span>
-            <span class="thumb-decoration"></span>
-          </span>
-          <span class="artwork-card-info">
-            <strong>${escapeHTML(art.title)}</strong>
-            <small>${art.difficulty === "easy" ? "Easy" : "Advanced"} · ${art.colors} colors</small>
-            <span class="mini-progress"><i style="width:${progress}%"></i></span>
-          </span>
-        </button>
-      </article>`;
-  }).join("");
-
-  $("#visibleCount").textContent = filtered.length;
-  $("#emptyState").classList.toggle("hidden", filtered.length !== 0);
-
-  $("#continueList").innerHTML = recentArtwork
-    .map((id) => artworkById(id))
-    .filter((art) => art && art.mode === currentMode)
-    .slice(0, 4)
-    .map((art) => `
-      <button class="continue-card" data-open="${art.id}" type="button">
-        <span>${escapeHTML(art.icon)}</span>
-        <strong>${escapeHTML(art.title)}</strong>
-        <small>${artworkProgress(art.id)}% complete</small>
-      </button>`).join("");
-
-  $("#continueSection").classList.toggle("hidden", !$("#continueList").children.length);
-}
-
-function updateMode(mode) {
-  currentMode = mode;
-  $$(".mode-card").forEach((button) => {
-    button.classList.toggle("selected", button.dataset.mode === mode);
-  });
-
-  const descriptions = {
-    classic: "Choose an illustration and fill its outlined sections.",
-    mystery: "Color each hidden section to reveal a surprise picture.",
-    pixel: "Create artwork one little square at a time."
+function getArtworkState() {
+  return {
+    regions: regions.map(region => region.color),
+    cells: pixelCells.map(cell => cell.color)
   };
-  $("#modeDescription").textContent = descriptions[mode];
+}
+
+function saveArtworkState() {
+  if (!currentArtwork) return;
+
+  const previous = getSavedState();
+
+  if (currentMode === "classic") {
+    progressData[getProgressKey()] = {
+      regions: regions.map(region => region.color),
+      cells: previous.cells || []
+    };
+  }
+
+  if (currentMode === "mystery") {
+    progressData[getProgressKey()] = {
+      regions: regions.map(region => region.color),
+      cells: []
+    };
+  }
+
+  if (currentMode === "pixel") {
+    progressData[getProgressKey()] = {
+      regions: [],
+      cells: pixelCells.map(cell => cell.color)
+    };
+  }
+
+  saveProgress();
+}
+
+function safeText(selector, value) {
+  const element = $(selector);
+  if (element) element.textContent = value;
+}
+
+function safeClass(selector, className, enabled) {
+  const element = $(selector);
+  if (element) element.classList.toggle(className, enabled);
+}
+
+/* =========================================================
+   FAVORITES
+========================================================= */
+
+function toggleFavorite(id) {
+  if (favorites.includes(id)) {
+    favorites = favorites.filter(item => item !== id);
+    showToast("Removed from favorites.");
+  } else {
+    favorites.push(id);
+    showToast("Added to favorites.");
+  }
+
+  saveFavorites();
   renderGallery();
 }
 
-function makeRegions(art) {
-  const count = art.difficulty === "easy" ? 12 : 28;
+/* =========================================================
+   MODES
+========================================================= */
+
+function setMode(mode) {
+  if (!["classic", "mystery", "pixel"].includes(mode)) return;
+
+  currentMode = mode;
+
+  $$(".mode-card").forEach(button => {
+    button.classList.toggle(
+      "selected",
+      button.dataset.mode === mode
+    );
+  });
+
+  const descriptions = {
+    classic: "Fill beautiful outlined illustrations using your color palette.",
+    mystery: "Reveal a hidden, full-color illustration one section at a time.",
+    pixel: "Create colorful pixel artwork by filling individual squares."
+  };
+
+  safeText("#modeDescription", descriptions[mode]);
+
+  renderGallery();
+}
+
+/* =========================================================
+   GALLERY
+========================================================= */
+
+function renderGallery() {
+  const gallery = $("#gallery");
+  if (!gallery) return;
+
+  const search = ($("#searchInput")?.value || "")
+    .trim()
+    .toLowerCase();
+
+  const difficulty = $("#difficultyFilter")?.value || "all";
+
+  const filtered = ARTWORKS.filter(art => {
+    const matchesSearch = art.title.toLowerCase().includes(search);
+    const matchesCategory =
+      activeCategory === "all" ||
+      art.category === activeCategory;
+    const matchesDifficulty =
+      difficulty === "all" ||
+      art.difficulty === difficulty;
+    const matchesFavorite =
+      !favoritesOnly ||
+      favorites.includes(art.id);
+
+    return (
+      matchesSearch &&
+      matchesCategory &&
+      matchesDifficulty &&
+      matchesFavorite
+    );
+  });
+
+  safeText("#visibleCount", filtered.length);
+
+  gallery.innerHTML = "";
+
+  safeClass("#emptyState", "hidden", filtered.length > 0);
+
+  filtered.forEach(art => {
+    const card = document.createElement("article");
+    card.className = "artwork-card";
+
+    const favoriteButton = document.createElement("button");
+    favoriteButton.className = "artwork-favorite";
+    favoriteButton.type = "button";
+    favoriteButton.textContent =
+      favorites.includes(art.id) ? "♥" : "♡";
+
+    favoriteButton.classList.toggle(
+      "is-favorite",
+      favorites.includes(art.id)
+    );
+
+    favoriteButton.setAttribute(
+      "aria-label",
+      "Toggle favorite"
+    );
+
+    const thumbnailContainer = document.createElement("div");
+    thumbnailContainer.className = "artwork-thumb";
+
+    const info = document.createElement("div");
+    info.className = "artwork-info";
+
+    const title = document.createElement("strong");
+    title.textContent = art.title;
+
+    const meta = document.createElement("div");
+    meta.className = "artwork-meta";
+
+    const badge = document.createElement("span");
+    badge.className = `difficulty-badge ${art.difficulty}`;
+    badge.textContent = capitalize(art.difficulty);
+
+    const colorCount = document.createElement("span");
+    colorCount.textContent = `${art.colors.length} colors`;
+
+    meta.append(badge, colorCount);
+    info.append(title, meta);
+
+    const thumbnail = document.createElement("canvas");
+    thumbnail.width = 240;
+    thumbnail.height = 240;
+
+    thumbnailContainer.appendChild(thumbnail);
+    card.append(
+      favoriteButton,
+      thumbnailContainer,
+      info
+    );
+
+    drawArtworkThumbnail(thumbnail, art);
+
+    favoriteButton.addEventListener("click", event => {
+      event.stopPropagation();
+      toggleFavorite(art.id);
+    });
+
+    card.addEventListener("click", () => {
+      openArtwork(art);
+    });
+
+    gallery.appendChild(card);
+  });
+
+  renderContinueSection();
+}
+
+function renderContinueSection() {
+  const list = $("#continueList");
+  const section = $("#continueSection");
+
+  if (!list || !section) return;
+
+  const recent = ARTWORKS.filter(art => {
+    const state = progressData[`${currentMode}-${art.id}`];
+
+    return state && (
+      (state.regions || []).some(color => color !== null) ||
+      (state.cells || []).some(color => color !== null)
+    );
+  }).slice(0, 4);
+
+  section.classList.toggle("hidden", recent.length === 0);
+  list.innerHTML = "";
+
+  recent.forEach(art => {
+    const button = document.createElement("button");
+    button.className = "artwork-card";
+    button.type = "button";
+
+    const info = document.createElement("div");
+    info.className = "artwork-info";
+
+    const title = document.createElement("strong");
+    title.textContent = art.title;
+
+    const subtitle = document.createElement("div");
+    subtitle.className = "artwork-meta";
+    subtitle.textContent = "Continue coloring →";
+
+    info.append(title, subtitle);
+    button.appendChild(info);
+
+    button.addEventListener("click", () => openArtwork(art));
+
+    list.appendChild(button);
+  });
+}
+
+/* =========================================================
+   ARTWORK DRAWING HELPERS
+========================================================= */
+
+function drawArtworkThumbnail(target, art) {
+  const c = target.getContext("2d");
+
+  c.clearRect(0, 0, target.width, target.height);
+  c.fillStyle = "#ffffff";
+  c.fillRect(0, 0, target.width, target.height);
+
+  c.save();
+  c.scale(target.width / 640, target.height / 640);
+
+  drawIllustration(c, art.type, art.colors, false);
+
+  c.restore();
+}
+
+function drawIllustration(c, type, colorIndexes, filled) {
+  c.lineWidth = 5;
+  c.lineJoin = "round";
+  c.lineCap = "round";
+  c.strokeStyle = "#383440";
+
+  const palette = colorIndexes.map(index => COLORS[index].hex);
+
+  const fill = index => {
+    return filled
+      ? palette[index % palette.length]
+      : "#ffffff";
+  };
+
+  switch (type) {
+    case "cat":
+      drawCat(c, fill);
+      break;
+    case "flower":
+      drawFlower(c, fill);
+      break;
+    case "butterfly":
+      drawButterfly(c, fill);
+      break;
+    case "hearts":
+      drawHearts(c, fill);
+      break;
+    case "mandala":
+      drawMandala(c, fill);
+      break;
+    case "fox":
+      drawFox(c, fill);
+      break;
+    case "garden":
+      drawGarden(c, fill);
+      break;
+    case "castle":
+      drawCastle(c, fill);
+      break;
+  }
+}
+
+function shape(c, path, color) {
+  c.beginPath();
+  path(c);
+  c.fillStyle = color;
+  c.fill();
+  c.stroke();
+}
+
+function circle(c, x, y, radius, color) {
+  shape(c, p => {
+    p.arc(x, y, radius, 0, Math.PI * 2);
+  }, color);
+}
+
+/* =========================================================
+   CAT
+========================================================= */
+
+function drawCat(c, fill) {
+  shape(c, p => {
+    p.moveTo(190, 250);
+    p.lineTo(185, 115);
+    p.lineTo(290, 190);
+    p.quadraticCurveTo(320, 175, 350, 190);
+    p.lineTo(455, 115);
+    p.lineTo(450, 250);
+    p.quadraticCurveTo(500, 450, 320, 485);
+    p.quadraticCurveTo(140, 450, 190, 250);
+  }, fill(0));
+
+  shape(c, p => {
+    p.moveTo(218, 180);
+    p.lineTo(205, 135);
+    p.lineTo(270, 192);
+  }, fill(1));
+
+  shape(c, p => {
+    p.moveTo(370, 192);
+    p.lineTo(435, 135);
+    p.lineTo(420, 180);
+  }, fill(1));
+
+  circle(c, 260, 310, 12, "#383440");
+  circle(c, 380, 310, 12, "#383440");
+
+  shape(c, p => {
+    p.moveTo(300, 350);
+    p.lineTo(340, 350);
+    p.lineTo(320, 370);
+  }, fill(2));
+
+  c.beginPath();
+  c.moveTo(320, 370);
+  c.quadraticCurveTo(290, 395, 270, 375);
+  c.moveTo(320, 370);
+  c.quadraticCurveTo(350, 395, 370, 375);
+  c.stroke();
+}
+
+/* =========================================================
+   FLOWER
+========================================================= */
+
+function drawFlower(c, fill) {
+  for (let i = 0; i < 8; i++) {
+    const angle = i * Math.PI / 4;
+    const x = 320 + Math.cos(angle) * 90;
+    const y = 270 + Math.sin(angle) * 90;
+
+    circle(c, x, y, 52, fill(i));
+  }
+
+  circle(c, 320, 270, 49, fill(2));
+
+  shape(c, p => {
+    p.moveTo(310, 315);
+    p.lineTo(330, 315);
+    p.lineTo(350, 550);
+    p.lineTo(290, 550);
+  }, fill(3));
+
+  shape(c, p => {
+    p.moveTo(300, 430);
+    p.quadraticCurveTo(180, 370, 210, 470);
+    p.quadraticCurveTo(250, 500, 300, 430);
+  }, fill(4));
+
+  shape(c, p => {
+    p.moveTo(335, 475);
+    p.quadraticCurveTo(460, 390, 430, 490);
+    p.quadraticCurveTo(390, 525, 335, 475);
+  }, fill(5));
+}
+
+/* =========================================================
+   BUTTERFLY
+========================================================= */
+
+function drawButterfly(c, fill) {
+  shape(c, p => {
+    p.moveTo(310, 290);
+    p.bezierCurveTo(130, 50, 80, 260, 300, 365);
+    p.bezierCurveTo(100, 550, 210, 590, 315, 390);
+  }, fill(0));
+
+  shape(c, p => {
+    p.moveTo(330, 290);
+    p.bezierCurveTo(510, 50, 560, 260, 340, 365);
+    p.bezierCurveTo(540, 550, 430, 590, 325, 390);
+  }, fill(1));
+
+  shape(c, p => {
+    p.moveTo(310, 270);
+    p.quadraticCurveTo(320, 235, 330, 270);
+    p.lineTo(340, 445);
+    p.quadraticCurveTo(320, 475, 300, 445);
+  }, fill(2));
+
+  c.beginPath();
+  c.moveTo(315, 275);
+  c.quadraticCurveTo(255, 170, 220, 180);
+  c.moveTo(325, 275);
+  c.quadraticCurveTo(385, 170, 420, 180);
+  c.stroke();
+
+  circle(c, 210, 280, 28, fill(3));
+  circle(c, 430, 280, 28, fill(4));
+}
+
+/* =========================================================
+   HEARTS
+========================================================= */
+
+function drawHearts(c, fill) {
+  for (let i = 0; i < 7; i++) {
+    const x = 170 + (i % 3) * 150;
+    const y = 170 + Math.floor(i / 3) * 145;
+    const size = i % 2 === 0 ? 55 : 39;
+
+    shape(c, p => {
+      p.moveTo(x, y + size);
+      p.bezierCurveTo(
+        x - size * 2, y,
+        x - size, y - size,
+        x, y - 10
+      );
+      p.bezierCurveTo(
+        x + size, y - size,
+        x + size * 2, y,
+        x, y + size
+      );
+    }, fill(i));
+  }
+}
+
+/* =========================================================
+   MANDALA
+========================================================= */
+
+function drawMandala(c, fill) {
+  for (let ring = 0; ring < 4; ring++) {
+    const radius = 65 + ring * 48;
+    const count = 8 + ring * 4;
+
+    for (let i = 0; i < count; i++) {
+      const angle = i * Math.PI * 2 / count;
+      const x = 320 + Math.cos(angle) * radius;
+      const y = 320 + Math.sin(angle) * radius;
+
+      c.save();
+      c.translate(x, y);
+      c.rotate(angle);
+
+      shape(c, p => {
+        p.ellipse(0, 0, 19, 38, 0, 0, Math.PI * 2);
+      }, fill((i + ring) % 8));
+
+      c.restore();
+    }
+  }
+
+  circle(c, 320, 320, 45, fill(0));
+  circle(c, 320, 320, 19, fill(3));
+}
+
+/* =========================================================
+   FOX
+========================================================= */
+
+function drawFox(c, fill) {
+  shape(c, p => {
+    p.moveTo(145, 210);
+    p.lineTo(180, 65);
+    p.lineTo(290, 150);
+    p.quadraticCurveTo(320, 130, 350, 150);
+    p.lineTo(460, 65);
+    p.lineTo(495, 210);
+    p.quadraticCurveTo(500, 470, 320, 525);
+    p.quadraticCurveTo(140, 470, 145, 210);
+  }, fill(0));
+
+  shape(c, p => {
+    p.moveTo(185, 250);
+    p.quadraticCurveTo(320, 420, 455, 250);
+    p.quadraticCurveTo(420, 500, 320, 500);
+    p.quadraticCurveTo(220, 500, 185, 250);
+  }, fill(1));
+
+  circle(c, 250, 290, 13, "#383440");
+  circle(c, 390, 290, 13, "#383440");
+
+  shape(c, p => {
+    p.moveTo(300, 365);
+    p.lineTo(340, 365);
+    p.lineTo(320, 390);
+  }, fill(2));
+}
+
+/* =========================================================
+   GARDEN
+========================================================= */
+
+function drawGarden(c, fill) {
+  shape(c, p => {
+    p.moveTo(0, 500);
+    p.quadraticCurveTo(320, 400, 640, 500);
+    p.lineTo(640, 640);
+    p.lineTo(0, 640);
+  }, fill(0));
+
+  for (let i = 0; i < 5; i++) {
+    const x = 90 + i * 115;
+    const y = 280 + (i % 2) * 50;
+
+    circle(c, x, y, 48, fill(i + 1));
+    circle(c, x, y, 16, fill(2));
+
+    c.beginPath();
+    c.moveTo(x, y + 45);
+    c.lineTo(x, 555);
+    c.stroke();
+  }
+
+  for (let i = 0; i < 4; i++) {
+    circle(
+      c,
+      120 + i * 140,
+      130 + (i % 2) * 30,
+      30,
+      fill(3 + i)
+    );
+  }
+}
+
+/* =========================================================
+   CASTLE
+========================================================= */
+
+function drawCastle(c, fill) {
+  shape(c, p => {
+    p.moveTo(110, 520);
+    p.lineTo(110, 245);
+    p.lineTo(180, 180);
+    p.lineTo(250, 245);
+    p.lineTo(250, 520);
+  }, fill(0));
+
+  shape(c, p => {
+    p.moveTo(390, 520);
+    p.lineTo(390, 245);
+    p.lineTo(460, 180);
+    p.lineTo(530, 245);
+    p.lineTo(530, 520);
+  }, fill(1));
+
+  shape(c, p => {
+    p.moveTo(210, 520);
+    p.lineTo(210, 190);
+    p.lineTo(320, 70);
+    p.lineTo(430, 190);
+    p.lineTo(430, 520);
+  }, fill(2));
+
+  shape(c, p => {
+    p.moveTo(285, 520);
+    p.lineTo(285, 400);
+    p.quadraticCurveTo(320, 340, 355, 400);
+    p.lineTo(355, 520);
+  }, fill(3));
+
+  for (const x of [150, 320, 490]) {
+    shape(c, p => {
+      p.moveTo(x - 15, 290);
+      p.lineTo(x - 15, 250);
+      p.lineTo(x + 15, 250);
+      p.lineTo(x + 15, 290);
+    }, fill(4));
+  }
+}
+
+/* =========================================================
+   CLASSIC MODE
+========================================================= */
+
+function createRegions(art) {
+  const count = art.difficulty === "easy" ? 6 : 12;
   const result = [];
-  const centerX = 320;
-  const centerY = 320;
 
   for (let i = 0; i < count; i++) {
-    const angle = (i / count) * Math.PI * 2;
-    const ring = i % 3;
-    const radius = ring === 0 ? 105 : ring === 1 ? 185 : 245;
-    const x = centerX + Math.cos(angle) * radius;
-    const y = centerY + Math.sin(angle) * radius;
-    const size = ring === 0 ? 70 : ring === 1 ? 62 : 52;
     result.push({
-      x, y, size,
+      id: i,
       color: null,
-      shape: i % 4
+      colorIndex: art.colors[i % art.colors.length],
+      x: 90 + (i % 4) * 120,
+      y: 100 + Math.floor(i / 4) * 150,
+      radius: art.difficulty === "easy" ? 42 : 29
     });
   }
 
-  result.push({ x: 320, y: 320, size: 95, color: null, shape: 0 });
   return result;
 }
 
-function makePixelCells(art) {
-  const pattern = PIXEL_PATTERNS[art.id] || PIXEL_PATTERNS["pixel-heart"];
-  const rows = pattern.length;
-  const cols = Math.max(...pattern.map((row) => row.length));
-  const cellSize = Math.min(480 / cols, 480 / rows);
-  const startX = (640 - cols * cellSize) / 2;
-  const startY = (640 - rows * cellSize) / 2;
+function renderClassic() {
+  ctx.clearRect(0, 0, 640, 640);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, 640, 640);
+
+  drawIllustration(
+    ctx,
+    currentArtwork.type,
+    currentArtwork.colors,
+    false
+  );
+
+  regions.forEach(region => {
+    ctx.beginPath();
+    ctx.arc(
+      region.x,
+      region.y,
+      region.radius,
+      0,
+      Math.PI * 2
+    );
+
+    ctx.fillStyle = region.color || "#ffffff";
+    ctx.fill();
+
+    ctx.strokeStyle = "#383440";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    if (showNumbers && !region.color) {
+      ctx.fillStyle = "#777777";
+      ctx.font = "bold 17px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      ctx.fillText(
+        String(currentArtwork.colors.indexOf(region.colorIndex) + 1),
+        region.x,
+        region.y
+      );
+    }
+  });
+}
+
+/* =========================================================
+   PIXEL ART PATTERN GENERATOR
+========================================================= */
+
+function createPixelPattern(type, size) {
+  const grid = Array.from(
+    { length: size },
+    () => Array(size).fill(null)
+  );
+
+  const middle = Math.floor(size / 2);
+
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const dx = x - middle;
+      const dy = y - middle;
+      const distance = Math.sqrt(dx * dx + dy * dy);
+
+      if (type === "cat") {
+        if (y >= 3 && y <= size - 3 && Math.abs(dx) < 5) {
+          grid[y][x] =
+            y < 5 && Math.abs(dx) > 2 ? 10 : 0;
+        }
+
+        if (
+          y >= 7 &&
+          y <= 9 &&
+          (x === middle - 2 || x === middle + 2)
+        ) {
+          grid[y][x] = 11;
+        }
+
+        if (y === 10 && Math.abs(dx) <= 1) {
+          grid[y][x] = 3;
+        }
+      }
+
+      if (type === "flower") {
+        if (distance < 3.2) {
+          grid[y][x] = 3;
+        }
+
+        if (distance >= 3.2 && distance < 6.2) {
+          const angle = Math.atan2(dy, dx);
+          const petal = Math.round(
+            (angle + Math.PI) / (Math.PI / 4)
+          );
+
+          if (Math.cos(angle * 4) > 0.15) {
+            grid[y][x] = petal % 2 === 0 ? 0 : 2;
+          }
+        }
+
+        if (x === middle && y > middle + 3) {
+          grid[y][x] = 4;
+        }
+
+        if (
+          y === middle + 6 &&
+          x >= middle - 3 &&
+          x <= middle
+        ) {
+          grid[y][x] = 5;
+        }
+      }
+
+      if (type === "butterfly") {
+        const wing =
+          Math.abs(dx) >= 2 &&
+          Math.abs(dx) <= 8 &&
+          Math.abs(dy) <= 5 &&
+          y >= 3 &&
+          y <= size - 4;
+
+        if (wing) {
+          grid[y][x] = dx < 0 ? 0 : 6;
+        }
+
+        if (
+          Math.abs(dx) <= 1 &&
+          y >= 4 &&
+          y <= size - 4
+        ) {
+          grid[y][x] = 3;
+        }
+
+        if (wing && (Math.abs(dx) + Math.abs(dy)) % 4 === 0) {
+          grid[y][x] = 8;
+        }
+      }
+
+      if (type === "hearts") {
+        const px = dx / (size * 0.3);
+        const py = -dy / (size * 0.3);
+
+        const heart =
+          Math.pow(px * px + py * py - 1, 3) -
+          px * px * py * py * py;
+
+        if (heart <= 0) {
+          grid[y][x] = (x + y) % 2 === 0 ? 0 : 8;
+        }
+      }
+
+      if (type === "mandala") {
+        const angle = Math.atan2(dy, dx);
+        const petals = Math.cos(angle * 8);
+
+        if (distance < 2) {
+          grid[y][x] = 3;
+        } else if (distance < 4 && petals > 0) {
+          grid[y][x] = 0;
+        } else if (distance < 6 && petals < 0) {
+          grid[y][x] = 8;
+        } else if (distance < 8) {
+          grid[y][x] = 4;
+        }
+      }
+
+      if (type === "fox") {
+        if (distance < 7 && y < size - 3) {
+          grid[y][x] = 2;
+        }
+
+        if (distance < 4 && y > middle) {
+          grid[y][x] = 3;
+        }
+
+        if (y === middle && Math.abs(dx) === 2) {
+          grid[y][x] = 11;
+        }
+
+        if (
+          y < 4 &&
+          Math.abs(dx) > 3 &&
+          Math.abs(dx) < 7
+        ) {
+          grid[y][x] = 10;
+        }
+      }
+
+      if (type === "garden") {
+        if (y > size - 5) {
+          grid[y][x] = 4;
+        }
+
+        if (distance < 3 && y < middle) {
+          grid[y][x] = 3;
+        }
+
+        if (y < middle && (x === 3 || x === size - 4)) {
+          grid[y][x] = 0;
+        }
+
+        if (y > 3 && y < middle && x === middle) {
+          grid[y][x] = 5;
+        }
+      }
+
+      if (type === "castle") {
+        if (y > middle && x > 3 && x < size - 4) {
+          grid[y][x] = 2;
+        }
+
+        if (
+          y > 5 &&
+          y < middle &&
+          (x < 6 || x > size - 7)
+        ) {
+          grid[y][x] = 0;
+        }
+
+        if (y > middle + 2 && Math.abs(dx) < 2) {
+          grid[y][x] = 11;
+        }
+
+        if (y < 5 && Math.abs(dx) < 3) {
+          grid[y][x] = 8;
+        }
+
+        if (y === 5 && Math.abs(dx) < 5) {
+          grid[y][x] = 3;
+        }
+      }
+    }
+  }
+
+  return grid;
+}
+
+function createPixelCells() {
+  const size = currentArtwork.difficulty === "easy" ? 12 : 20;
+  const pattern = createPixelPattern(currentArtwork.type, size);
+  const saved = getSavedState().cells || [];
+
   const cells = [];
 
-  pattern.forEach((row, y) => {
-    [...row].forEach((value, x) => {
-      if (value !== "0") {
-        cells.push({
-          x: startX + x * cellSize,
-          y: startY + y * cellSize,
-          size: cellSize,
-          color: null,
-          target: value === "2" ? 6 : value === "3" ? 4 : value === "4" ? 3 : null
-        });
-      }
-    });
-  });
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const index = y * size + x;
+
+      cells.push({
+        x,
+        y,
+        index,
+        colorIndex: pattern[y][x],
+        color: saved[index] ?? null
+      });
+    }
+  }
 
   return cells;
 }
 
-function openArtwork(id) {
-  const art = artworkById(id);
-  if (!art) return;
+function renderPixel() {
+  const size = currentArtwork.difficulty === "easy" ? 12 : 20;
+  const cellSize = 640 / size;
 
-  currentArtwork = art;
-  selectedColor = 0;
-  selectedTool = "fill";
-  zoom = 1;
-  history = [];
-  historyIndex = -1;
-
-  regions = art.mode === "pixel" ? [] : makeRegions(art);
-  pixelCells = art.mode === "pixel" ? makePixelCells(art) : [];
-
-  const saved = savedProgress[id];
-  if (saved) {
-    if (art.mode === "pixel" && saved.cells?.length === pixelCells.length) {
-      pixelCells.forEach((cell, index) => cell.color = saved.cells[index]);
-    } else if (art.mode !== "pixel" && saved.regions?.length === regions.length) {
-      regions.forEach((region, index) => region.color = saved.regions[index]);
-    }
-  }
-
-  recentArtwork = [id, ...recentArtwork.filter((item) => item !== id)].slice(0, 8);
-  saveJSON(STORAGE.recent, recentArtwork);
-
-  $("#gallerySection").classList.add("hidden");
-  $("#studioSection").classList.remove("hidden");
-  $("#artworkTitle").textContent = art.title;
-  $("#detailTitle").textContent = art.title;
-  $("#studioModeLabel").textContent = art.mode === "pixel" ? "PIXEL ART" : art.mode === "mystery" ? "MYSTERY REVEAL" : "CLASSIC COLORING";
-  $("#detailDifficulty").textContent = art.difficulty === "easy" ? "Easy" : "Advanced";
-  $("#detailColors").textContent = art.colors;
-  $("#paletteTotal").textContent = `${art.colors} colors`;
-  $("#stageMessage").textContent = art.description;
-  $("#detailPreview").textContent = art.icon;
-
-  renderPalette();
-  renderSavedList();
-  renderArtwork();
-  updateProgress();
-  pushHistory();
-  $("#studioSection").scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-function renderPalette() {
-  const available = COLORS.slice(0, currentArtwork ? currentArtwork.colors : 8);
-  $("#palette").innerHTML = available.map((color, index) => `
-    <button class="palette-color ${index === selectedColor ? "selected" : ""}"
-      data-color="${index}" type="button" title="${color.name}"
-      aria-label="${color.name}" style="--swatch:${color.hex}">
-      <span></span>
-    </button>`).join("");
-
-  const color = available[selectedColor] || available[0];
-  $("#selectedColorName").textContent = color.name;
-  $("#selectedColorHint").textContent = color.hex.toUpperCase();
-  $(".selected-dot").style.background = color.hex;
-}
-
-function renderArtwork() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.save();
-  ctx.translate(320, 320);
-  ctx.scale(zoom, zoom);
-  ctx.translate(-320, -320);
-
-  ctx.fillStyle = "#fffdf9";
+  ctx.clearRect(0, 0, 640, 640);
+  ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, 640, 640);
 
-  if (currentMode === "pixel") {
-    drawPixelArt();
-  } else if (currentMode === "mystery") {
-    drawMysteryArtwork();
-  } else {
-    drawClassicArtwork();
-  }
+  pixelCells.forEach(cell => {
+    const x = cell.x * cellSize;
+    const y = cell.y * cellSize;
 
-  ctx.restore();
-}
+    if (cell.colorIndex === null) {
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(x, y, cellSize, cellSize);
+    } else {
+      ctx.fillStyle = cell.color || "#f5f3f8";
+      ctx.fillRect(x, y, cellSize, cellSize);
 
-function drawClassicArtwork() {
-  drawDecorativeOutline();
+      if (showNumbers && !cell.color) {
+        const number =
+          currentArtwork.colors.indexOf(cell.colorIndex) + 1;
 
-  regions.forEach((region, index) => {
-    ctx.beginPath();
-    drawRegionShape(region, index);
-    ctx.fillStyle = region.color === null ? "#fffdf9" : COLORS[region.color % COLORS.length].hex;
-    ctx.fill();
-    ctx.strokeStyle = "#45434b";
-    ctx.lineWidth = 3;
-    ctx.stroke();
+        ctx.fillStyle = "#77717f";
+        ctx.font = `${Math.max(9, cellSize * 0.25)}px sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
 
-    if (showNumbers && region.color === null) {
-      ctx.fillStyle = "#77727b";
-      ctx.font = "bold 17px sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(String((index % currentArtwork.colors) + 1), region.x, region.y);
+        ctx.fillText(
+          String(number),
+          x + cellSize / 2,
+          y + cellSize / 2
+        );
+      }
+    }
+
+    if (showGrid) {
+      ctx.strokeStyle = "#d8d5df";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x, y, cellSize, cellSize);
     }
   });
+}
+
+/* =========================================================
+   MYSTERY MODE
+========================================================= */
+
+function getMysterySize() {
+  return currentArtwork.difficulty === "easy" ? 4 : 6;
 }
 
 function drawMysteryArtwork() {
-  // The picture starts hidden. Each filled tile reveals a piece of it.
-  drawMysteryBackground();
+  const size = getMysterySize();
+  const cellSize = 640 / size;
 
-  regions.forEach((region, index) => {
-    ctx.save();
-    ctx.beginPath();
-    drawRegionShape(region, index);
-    ctx.clip();
+  const hidden = document.createElement("canvas");
+  hidden.width = 640;
+  hidden.height = 640;
 
-    if (region.color !== null) {
-      drawMysteryPicture();
-      ctx.fillStyle = COLORS[region.color % COLORS.length].hex;
-      ctx.globalAlpha = 0.22;
-      ctx.fillRect(region.x - region.size, region.y - region.size, region.size * 2, region.size * 2);
-    } else {
-      ctx.fillStyle = "#e9e5ed";
-      ctx.fill();
+  const hiddenCtx = hidden.getContext("2d");
+
+  hiddenCtx.fillStyle = "#ffffff";
+  hiddenCtx.fillRect(0, 0, 640, 640);
+
+  drawIllustration(
+    hiddenCtx,
+    currentArtwork.type,
+    currentArtwork.colors,
+    true
+  );
+
+  ctx.clearRect(0, 0, 640, 640);
+  ctx.drawImage(hidden, 0, 0);
+
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const index = y * size + x;
+      const revealed = regions[index]?.color;
+
+      if (revealed) continue;
+
+      const px = x * cellSize;
+      const py = y * cellSize;
+
+      ctx.fillStyle = "#29253b";
+      ctx.fillRect(px, py, cellSize, cellSize);
+
+      ctx.strokeStyle = "#70658e";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(px, py, cellSize, cellSize);
+
+      if (showNumbers) {
+        const colorIndex =
+          currentArtwork.colors[
+            index % currentArtwork.colors.length
+          ];
+
+        const number =
+          currentArtwork.colors.indexOf(colorIndex) + 1;
+
+        ctx.fillStyle = "#e7dfff";
+        ctx.font = "bold 28px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        ctx.fillText(
+          String(number),
+          px + cellSize / 2,
+          py + cellSize / 2
+        );
+      }
     }
-
-    ctx.restore();
-    ctx.beginPath();
-    drawRegionShape(region, index);
-    ctx.strokeStyle = "#77717e";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    if (showNumbers && region.color === null) {
-      ctx.fillStyle = "#625b69";
-      ctx.font = "bold 17px sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(String((index % currentArtwork.colors) + 1), region.x, region.y);
-    }
-  });
-}
-
-function drawMysteryBackground() {
-  ctx.fillStyle = "#f0edf4";
-  ctx.fillRect(0, 0, 640, 640);
-  ctx.fillStyle = "#ded8e8";
-  ctx.font = "bold 25px sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText("A surprise is hiding here", 320, 48);
-}
-
-function drawMysteryPicture() {
-  ctx.save();
-  ctx.translate(320, 320);
-  ctx.fillStyle = "#d98a70";
-  ctx.beginPath();
-  ctx.ellipse(0, 35, 155, 175, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = "#f2c5a5";
-  ctx.beginPath();
-  ctx.ellipse(-75, -100, 55, 85, -0.5, 0, Math.PI * 2);
-  ctx.ellipse(75, -100, 55, 85, 0.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = "#42333a";
-  ctx.beginPath();
-  ctx.arc(-55, 5, 11, 0, Math.PI * 2);
-  ctx.arc(55, 5, 11, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(0, 42, 13, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-}
-
-function drawDecorativeOutline() {
-  ctx.save();
-  ctx.strokeStyle = "#b8aeb9";
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.arc(320, 320, 280, 0, Math.PI * 2);
-  ctx.stroke();
-
-  if (currentArtwork.id.includes("flower") || currentArtwork.id === "mandala") {
-    for (let i = 0; i < 12; i++) {
-      const angle = i * Math.PI / 6;
-      ctx.beginPath();
-      ctx.ellipse(320 + Math.cos(angle) * 170, 320 + Math.sin(angle) * 170, 48, 85, angle, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-  } else if (currentArtwork.id.includes("mountain")) {
-    ctx.beginPath();
-    ctx.moveTo(60, 470);
-    ctx.lineTo(220, 180);
-    ctx.lineTo(320, 330);
-    ctx.lineTo(430, 150);
-    ctx.lineTo(585, 470);
-    ctx.stroke();
-  } else if (currentArtwork.id.includes("castle")) {
-    ctx.strokeRect(180, 230, 280, 250);
-    ctx.strokeRect(130, 170, 85, 310);
-    ctx.strokeRect(425, 170, 85, 310);
-    ctx.beginPath();
-    ctx.moveTo(130, 170); ctx.lineTo(172, 100); ctx.lineTo(215, 170);
-    ctx.moveTo(425, 170); ctx.lineTo(467, 100); ctx.lineTo(510, 170);
-    ctx.stroke();
-  } else if (currentArtwork.id.includes("butterfly")) {
-    ctx.beginPath();
-    ctx.ellipse(230, 280, 100, 145, -0.5, 0, Math.PI * 2);
-    ctx.ellipse(410, 280, 100, 145, 0.5, 0, Math.PI * 2);
-    ctx.ellipse(250, 430, 70, 90, 0.5, 0, Math.PI * 2);
-    ctx.ellipse(390, 430, 70, 90, -0.5, 0, Math.PI * 2);
-    ctx.stroke();
-  } else if (currentArtwork.id.includes("heart")) {
-    ctx.beginPath();
-    ctx.moveTo(320, 475);
-    ctx.bezierCurveTo(40, 280, 180, 110, 320, 235);
-    ctx.bezierCurveTo(460, 110, 600, 280, 320, 475);
-    ctx.stroke();
-  } else {
-    ctx.beginPath();
-    ctx.arc(320, 320, 110, 0, Math.PI * 2);
-    ctx.arc(320, 320, 185, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-  ctx.restore();
-}
-
-function drawRegionShape(region, index) {
-  const { x, y, size, shape } = region;
-  if (shape === 0) {
-    ctx.arc(x, y, size * 0.55, 0, Math.PI * 2);
-  } else if (shape === 1) {
-    ctx.ellipse(x, y, size * 0.65, size * 0.42, index * 0.2, 0, Math.PI * 2);
-  } else if (shape === 2) {
-    ctx.roundRect(x - size / 2, y - size / 2, size, size, 12);
-  } else {
-    ctx.moveTo(x, y - size * 0.6);
-    ctx.lineTo(x + size * 0.58, y + size * 0.45);
-    ctx.lineTo(x - size * 0.58, y + size * 0.45);
-    ctx.closePath();
   }
 }
 
-function drawPixelArt() {
-  const colors = ["#fffdf9", "#d98a70", "#78b9e8", "#83c9a8", "#f1cf65"];
-  pixelCells.forEach((cell, index) => {
-    ctx.fillStyle = cell.color === null ? "#fffdf9" : COLORS[cell.color % COLORS.length].hex;
-    ctx.fillRect(cell.x, cell.y, cell.size, cell.size);
-    ctx.strokeStyle = showGrid ? "#77717e" : "#c8c1c9";
-    ctx.lineWidth = showGrid ? 2 : 1;
-    ctx.strokeRect(cell.x, cell.y, cell.size, cell.size);
+function createMysteryRegions() {
+  const size = getMysterySize();
+  const saved = getSavedState().regions || [];
 
-    if (showNumbers && cell.color === null) {
-      ctx.fillStyle = "#77717e";
-      ctx.font = `${Math.max(9, cell.size * 0.25)}px sans-serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(String((index % currentArtwork.colors) + 1), cell.x + cell.size / 2, cell.y + cell.size / 2);
-    }
-  });
+  regions = [];
+
+  for (let i = 0; i < size * size; i++) {
+    regions.push({
+      id: i,
+      color: saved[i] ?? null,
+      colorIndex:
+        currentArtwork.colors[
+          i % currentArtwork.colors.length
+        ]
+    });
+  }
 }
 
-function canvasPosition(event) {
-  const rect = canvas.getBoundingClientRect();
-  return {
-    x: (event.clientX - rect.left) * canvas.width / rect.width,
-    y: (event.clientY - rect.top) * canvas.height / rect.height
-  };
+/* =========================================================
+   RENDERING
+========================================================= */
+
+function renderArtwork() {
+  if (!currentArtwork) return;
+
+  if (currentMode === "classic") {
+    renderClassic();
+  } else if (currentMode === "mystery") {
+    drawMysteryArtwork();
+  } else {
+    renderPixel();
+  }
+
+  updateProgress();
+  saveArtworkState();
 }
 
-function findTarget(position) {
+function getCompletion() {
+  if (!currentArtwork) return 0;
+
+  let total = 0;
+  let completed = 0;
+
+  if (currentMode === "classic") {
+    total = regions.length;
+    completed = regions.filter(region => region.color !== null).length;
+  }
+
+  if (currentMode === "mystery") {
+    total = regions.length;
+    completed = regions.filter(region => region.color !== null).length;
+  }
+
   if (currentMode === "pixel") {
-    return pixelCells.findIndex((cell) =>
-      position.x >= cell.x && position.x <= cell.x + cell.size &&
-      position.y >= cell.y && position.y <= cell.y + cell.size
+    const active = pixelCells.filter(
+      cell => cell.colorIndex !== null
     );
+
+    total = active.length;
+    completed = active.filter(
+      cell => cell.color !== null
+    ).length;
   }
 
-  let closest = -1;
-  let closestDistance = Infinity;
-  regions.forEach((region, index) => {
-    const distance = Math.hypot(region.x - position.x, region.y - position.y);
-    if (distance < region.size * 0.75 && distance < closestDistance) {
-      closest = index;
-      closestDistance = distance;
-    }
-  });
-  return closest;
-}
-
-function colorAt(position) {
-  const index = findTarget(position);
-  if (index < 0) return;
-
-  const collection = currentMode === "pixel" ? pixelCells : regions;
-  const item = collection[index];
-  const nextColor = selectedTool === "eraser" ? null : selectedColor;
-
-  if (item.color === nextColor) return;
-  if (!painting) pushHistory();
-  item.color = nextColor;
-
-  renderArtwork();
-  updateProgress();
-  saveProgress();
-  painting = true;
-}
-
-function pushHistory() {
-  const snapshot = {
-    regions: regions.map((item) => item.color),
-    cells: pixelCells.map((item) => item.color)
-  };
-  history = history.slice(0, historyIndex + 1);
-  history.push(snapshot);
-  if (history.length > 40) history.shift();
-  historyIndex = history.length - 1;
-  updateHistoryButtons();
-}
-
-function restoreSnapshot(snapshot) {
-  if (!snapshot) return;
-  regions.forEach((item, index) => item.color = snapshot.regions[index] ?? null);
-  pixelCells.forEach((item, index) => item.color = snapshot.cells[index] ?? null);
-  renderArtwork();
-  updateProgress();
-  saveProgress();
-}
-
-function undo() {
-  if (historyIndex <= 0) return;
-  historyIndex--;
-  restoreSnapshot(history[historyIndex]);
-  updateHistoryButtons();
-}
-
-function redo() {
-  if (historyIndex >= history.length - 1) return;
-  historyIndex++;
-  restoreSnapshot(history[historyIndex]);
-  updateHistoryButtons();
-}
-
-function updateHistoryButtons() {
-  $("#undoBtn").disabled = historyIndex <= 0;
-  $("#redoBtn").disabled = historyIndex >= history.length - 1;
+  return total ? completed / total : 0;
 }
 
 function updateProgress() {
-  const collection = currentMode === "pixel" ? pixelCells : regions;
-  const completed = collection.filter((item) => item.color !== null).length;
-  const total = collection.length;
-  const percent = total ? Math.round(completed / total * 100) : 0;
+  const percent = Math.round(getCompletion() * 100);
 
-  $("#progressText").textContent = `${percent}%`;
-  $("#progressFill").style.width = `${percent}%`;
-  $("#detailCompleted").textContent = `${percent}%`;
-  $("#stageMessage").textContent = percent === 100 ? "Beautiful work — artwork completed!" : `${completed} of ${total} sections colored`;
-  $("#paletteHelp").textContent = percent === 100 ? "You did it! Download your artwork." : "Choose a color, then tap an area of the artwork.";
+  safeText("#progressText", `${percent}%`);
+  safeText("#detailCompleted", `${percent}%`);
+
+  const progressFill = $("#progressFill");
+  if (progressFill) {
+    progressFill.style.width = `${percent}%`;
+  }
+
+  if (percent === 100) {
+    safeText(
+      "#stageMessage",
+      "Artwork completed! Beautiful work!"
+    );
+  } else {
+    safeText(
+      "#stageMessage",
+      currentMode === "mystery"
+        ? "Reveal the hidden artwork"
+        : "Ready to color"
+    );
+  }
 }
 
-function saveProgress() {
+/* =========================================================
+   PALETTE
+========================================================= */
+
+function renderPalette() {
   if (!currentArtwork) return;
-  savedProgress[currentArtwork.id] = currentMode === "pixel"
-    ? { mode: "pixel", cells: pixelCells.map((item) => item.color) }
-    : { mode: currentMode, regions: regions.map((item) => item.color) };
-  saveJSON(STORAGE.progress, savedProgress);
+
+  const palette = $("#palette");
+  if (!palette) return;
+
+  palette.innerHTML = "";
+
+  safeText(
+    "#paletteTotal",
+    `${currentArtwork.colors.length} colors`
+  );
+
+  currentArtwork.colors.forEach((colorIndex, position) => {
+    const color = COLORS[colorIndex];
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "palette-color";
+    button.style.background = color.hex;
+    button.title = `${position + 1}. ${color.name}`;
+    button.setAttribute("aria-label", color.name);
+
+    button.classList.toggle(
+      "selected",
+      selectedColor === colorIndex
+    );
+
+    button.addEventListener("click", () => {
+      selectedColor = colorIndex;
+      renderPalette();
+    });
+
+    palette.appendChild(button);
+  });
+
+  updateSelectedColor();
+}
+
+function updateSelectedColor() {
+  const color = COLORS[selectedColor];
+
+  const dot = $(".selected-dot");
+  if (dot) dot.style.background = color.hex;
+
+  safeText("#selectedColorName", color.name);
+
+  const position =
+    currentArtwork.colors.indexOf(selectedColor) + 1;
+
+  safeText(
+    "#selectedColorHint",
+    `Color ${position}`
+  );
+}
+
+/* =========================================================
+   PREVIEW AND SAVED LIST
+========================================================= */
+
+function renderDetailPreview() {
+  const preview = $("#detailPreview");
+  if (!preview || !currentArtwork) return;
+
+  preview.innerHTML = "";
+
+  const mini = document.createElement("canvas");
+  mini.width = 240;
+  mini.height = 240;
+
+  preview.appendChild(mini);
+  drawArtworkThumbnail(mini, currentArtwork);
 }
 
 function renderSavedList() {
-  const list = recentArtwork.map((id) => artworkById(id)).filter(Boolean);
-  $("#savedList").innerHTML = list.length
-    ? list.slice(0, 5).map((art) => `
-      <button class="saved-item" data-open="${art.id}" type="button">
-        <span>${escapeHTML(art.icon)}</span>
-        <span><strong>${escapeHTML(art.title)}</strong><small>${artworkProgress(art.id)}% complete</small></span>
-      </button>`).join("")
-    : '<p class="saved-empty">Your saved artwork will appear here.</p>';
-}
+  const list = $("#savedList");
+  if (!list) return;
 
-function giveHint() {
-  const collection = currentMode === "pixel" ? pixelCells : regions;
-  const index = collection.findIndex((item) => item.color === null);
-  if (index === -1) {
-    showToast("Everything is colored. Wonderful!");
+  const entries = ARTWORKS.filter(art => {
+    const state = progressData[`${currentMode}-${art.id}`];
+
+    if (!state) return false;
+
+    return (
+      (state.regions || []).some(color => color !== null) ||
+      (state.cells || []).some(color => color !== null)
+    );
+  }).slice(0, 5);
+
+  list.innerHTML = "";
+
+  if (!entries.length) {
+    list.innerHTML =
+      '<p class="saved-empty">Your saved artwork will appear here.</p>';
     return;
   }
-  const targetColor = index % currentArtwork.colors;
-  selectedColor = targetColor;
-  renderPalette();
-  showToast(`Try ${COLORS[targetColor].name} for the next section.`);
+
+  entries.forEach(art => {
+    const item = document.createElement("div");
+    item.className = "saved-item";
+
+    const title = document.createElement("strong");
+    title.textContent = art.title;
+
+    const status = document.createElement("span");
+    status.textContent = "Saved";
+
+    item.append(title, status);
+    list.appendChild(item);
+  });
 }
+
+/* =========================================================
+   OPEN ARTWORK
+========================================================= */
+
+function openArtwork(art) {
+  currentArtwork = art;
+
+  selectedColor = art.colors[0];
+  currentTool = "fill";
+  zoom = 1;
+
+  history = [];
+  redoStack = [];
+
+  regions = [];
+  pixelCells = [];
+
+  if (currentMode === "classic") {
+    regions = createRegions(art);
+
+    const saved = getSavedState().regions || [];
+
+    regions.forEach((region, index) => {
+      region.color = saved[index] ?? null;
+    });
+  }
+
+  if (currentMode === "mystery") {
+    createMysteryRegions();
+  }
+
+  if (currentMode === "pixel") {
+    pixelCells = createPixelCells();
+  }
+
+  safeClass("#gallerySection", "hidden", true);
+  safeClass("#modesSection", "hidden", true);
+  safeClass("#studioSection", "hidden", false);
+
+  $$(".mode-section").forEach(section => {
+    section.classList.add("hidden");
+  });
+
+  $$(".hero").forEach(section => {
+    section.classList.add("hidden");
+  });
+
+  safeText("#artworkTitle", art.title);
+  safeText("#detailTitle", art.title);
+
+  const modeLabels = {
+    classic: "CLASSIC COLORING",
+    mystery: "MYSTERY REVEAL",
+    pixel: "PIXEL ART"
+  };
+
+  safeText("#studioModeLabel", modeLabels[currentMode]);
+  safeText("#detailDifficulty", capitalize(art.difficulty));
+  safeText("#detailColors", art.colors.length);
+
+  const badge = $("#detailDifficulty");
+  if (badge) {
+    badge.className = `difficulty-badge ${art.difficulty}`;
+  }
+
+  if (currentMode === "mystery") {
+    safeText(
+      "#paletteHelp",
+      "Choose the numbered color to uncover matching hidden sections."
+    );
+    safeText("#nextColorBtn", "Reveal next section →");
+  } else if (currentMode === "pixel") {
+    safeText(
+      "#paletteHelp",
+      "Choose a color and fill the matching pixel squares."
+    );
+    safeText("#nextColorBtn", "Next color →");
+  } else {
+    safeText(
+      "#paletteHelp",
+      "Choose a color, then tap a matching section."
+    );
+    safeText("#nextColorBtn", "Next color →");
+  }
+
+  $$(".tool-button").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.tool === "fill"
+    );
+  });
+
+  renderPalette();
+  renderDetailPreview();
+  renderSavedList();
+  updateZoom();
+  renderArtwork();
+
+  showToast(`${art.title} is ready!`);
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+}
+
+/* =========================================================
+   UNDO AND REDO
+========================================================= */
+
+function snapshot() {
+  return {
+    regions: regions.map(region => region.color),
+    cells: pixelCells.map(cell => cell.color)
+  };
+}
+
+function saveHistory() {
+  history.push(snapshot());
+
+  if (history.length > 50) {
+    history.shift();
+  }
+
+  redoStack = [];
+}
+
+function restoreSnapshot(state) {
+  if (!state) return;
+
+  regions.forEach((region, index) => {
+    region.color = state.regions[index] ?? null;
+  });
+
+  pixelCells.forEach((cell, index) => {
+    cell.color = state.cells[index] ?? null;
+  });
+
+  saveArtworkState();
+  renderArtwork();
+}
+
+function undo() {
+  if (!history.length) {
+    showToast("Nothing to undo yet.");
+    return;
+  }
+
+  redoStack.push(snapshot());
+  restoreSnapshot(history.pop());
+}
+
+function redo() {
+  if (!redoStack.length) {
+    showToast("Nothing to redo.");
+    return;
+  }
+
+  history.push(snapshot());
+  restoreSnapshot(redoStack.pop());
+}
+
+/* =========================================================
+   CANVAS POSITION
+========================================================= */
+
+function canvasPosition(event) {
+  const rect = canvas.getBoundingClientRect();
+
+  return {
+    x: (event.clientX - rect.left) / rect.width * 640,
+    y: (event.clientY - rect.top) / rect.height * 640
+  };
+}
+
+/* =========================================================
+   CLASSIC COLORING
+========================================================= */
+
+function colorClassicRegion(x, y) {
+  let nearest = null;
+  let nearestDistance = Infinity;
+
+  regions.forEach((region, index) => {
+    const dx = x - region.x;
+    const dy = y - region.y;
+    const distance = Math.sqrt(dx * dx + dy * dy);
+
+    if (
+      distance < region.radius &&
+      distance < nearestDistance
+    ) {
+      nearest = index;
+      nearestDistance = distance;
+    }
+  });
+
+  if (nearest === null) return;
+
+  const region = regions[nearest];
+
+  if (currentTool === "eraser") {
+    if (!region.color) return;
+
+    saveHistory();
+    region.color = null;
+  } else {
+    if (region.colorIndex !== selectedColor) {
+      showToast("Try the matching color for this section.");
+      return;
+    }
+
+    if (region.color === COLORS[selectedColor].hex) {
+      return;
+    }
+
+    saveHistory();
+    region.color = COLORS[selectedColor].hex;
+  }
+
+  renderArtwork();
+}
+
+/* =========================================================
+   MYSTERY COLORING
+========================================================= */
+
+function colorMysteryTile(x, y) {
+  const size = getMysterySize();
+  const cellSize = 640 / size;
+
+  const col = Math.floor(x / cellSize);
+  const row = Math.floor(y / cellSize);
+
+  if (
+    col < 0 || col >= size ||
+    row < 0 || row >= size
+  ) {
+    return;
+  }
+
+  const index = row * size + col;
+  const region = regions[index];
+
+  if (!region) return;
+
+  if (region.color) {
+    showToast("This part is already revealed.");
+    return;
+  }
+
+  if (currentTool === "eraser") {
+    showToast("Mystery sections cannot be erased.");
+    return;
+  }
+
+  if (selectedColor !== region.colorIndex) {
+    showToast("Not quite! Try the number shown in this tile.");
+    return;
+  }
+
+  saveHistory();
+
+  region.color = COLORS[selectedColor].hex;
+
+  renderArtwork();
+
+  if (getCompletion() === 1) {
+    showToast("Mystery solved! You revealed the artwork!");
+  }
+}
+
+/* =========================================================
+   PIXEL COLORING
+========================================================= */
+
+function colorPixel(x, y) {
+  const size = currentArtwork.difficulty === "easy" ? 12 : 20;
+  const cellSize = 640 / size;
+
+  const col = Math.floor(x / cellSize);
+  const row = Math.floor(y / cellSize);
+
+  if (
+    col < 0 || col >= size ||
+    row < 0 || row >= size
+  ) {
+    return;
+  }
+
+  const index = row * size + col;
+  const cell = pixelCells[index];
+
+  if (!cell || cell.colorIndex === null) return;
+
+  if (currentTool === "eraser") {
+    if (!cell.color) return;
+
+    saveHistory();
+    cell.color = null;
+  } else {
+    if (cell.colorIndex !== selectedColor) {
+      showToast("Try the matching color for this pixel.");
+      return;
+    }
+
+    if (cell.color === COLORS[selectedColor].hex) {
+      return;
+    }
+
+    saveHistory();
+    cell.color = COLORS[selectedColor].hex;
+  }
+
+  renderArtwork();
+}
+
+/* =========================================================
+   CANVAS CLICK
+========================================================= */
+
+function handleCanvasClick(event) {
+  if (!currentArtwork) return;
+
+  const position = canvasPosition(event);
+
+  if (currentMode === "classic") {
+    colorClassicRegion(position.x, position.y);
+  } else if (currentMode === "mystery") {
+    colorMysteryTile(position.x, position.y);
+  } else {
+    colorPixel(position.x, position.y);
+  }
+}
+
+/* =========================================================
+   HINTS
+========================================================= */
+
+function giveHint() {
+  if (!currentArtwork) return;
+
+  if (currentMode === "classic") {
+    const region = regions.find(item => !item.color);
+
+    if (!region) {
+      showToast("All sections are colored!");
+      return;
+    }
+
+    selectedColor = region.colorIndex;
+  }
+
+  if (currentMode === "mystery") {
+    const region = regions.find(item => !item.color);
+
+    if (!region) {
+      showToast("You have revealed the whole picture!");
+      return;
+    }
+
+    selectedColor = region.colorIndex;
+  }
+
+  if (currentMode === "pixel") {
+    const cell = pixelCells.find(
+      item => item.colorIndex !== null && !item.color
+    );
+
+    if (!cell) {
+      showToast("All pixels are colored!");
+      return;
+    }
+
+    selectedColor = cell.colorIndex;
+  }
+
+  renderPalette();
+
+  showToast(
+    `Hint: choose ${COLORS[selectedColor].name}.`
+  );
+}
+
+/* =========================================================
+   NEXT COLOR
+========================================================= */
 
 function nextColor() {
   if (!currentArtwork) return;
-  selectedColor = (selectedColor + 1) % currentArtwork.colors;
+
+  const index = currentArtwork.colors.indexOf(selectedColor);
+
+  selectedColor = currentArtwork.colors[
+    (index + 1) % currentArtwork.colors.length
+  ];
+
   renderPalette();
 }
 
+/* =========================================================
+   RESET
+========================================================= */
+
 function resetArtwork() {
   if (!currentArtwork) return;
-  if (!confirm("Reset this artwork and clear its coloring progress?")) return;
 
-  regions.forEach((item) => item.color = null);
-  pixelCells.forEach((item) => item.color = null);
-  history = [];
-  historyIndex = -1;
-  pushHistory();
+  if (!confirm("Reset this artwork and start again?")) {
+    return;
+  }
+
+  saveHistory();
+
+  regions.forEach(region => {
+    region.color = null;
+  });
+
+  pixelCells.forEach(cell => {
+    cell.color = null;
+  });
+
+  saveArtworkState();
   renderArtwork();
-  updateProgress();
-  saveProgress();
+
   showToast("Artwork reset.");
 }
 
+/* =========================================================
+   EXPORT PNG
+========================================================= */
+
 function exportArtwork() {
   if (!currentArtwork) return;
+
   const link = document.createElement("a");
-  link.download = `color-studio-${currentArtwork.id}.png`;
+
+  link.download = `${currentArtwork.id}-${currentMode}.png`;
   link.href = canvas.toDataURL("image/png");
+
   link.click();
-  showToast("Your artwork is ready to save!");
+
+  showToast("Your artwork has been downloaded!");
 }
 
-function setZoom(amount) {
-  zoom = Math.max(0.7, Math.min(1.5, zoom + amount));
-  $("#zoomLabel").textContent = `${Math.round(zoom * 100)}%`;
-  renderArtwork();
+/* =========================================================
+   ZOOM
+========================================================= */
+
+function updateZoom() {
+  canvas.style.transform = `scale(${zoom})`;
+
+  safeText(
+    "#zoomLabel",
+    `${Math.round(zoom * 100)}%`
+  );
 }
 
-function toggleFavorite(id) {
-  if (favorites.includes(id)) {
-    favorites = favorites.filter((item) => item !== id);
-  } else {
-    favorites.push(id);
+/* =========================================================
+   BACK TO GALLERY
+========================================================= */
+
+function backToGallery() {
+  safeClass("#studioSection", "hidden", true);
+  safeClass("#gallerySection", "hidden", false);
+  safeClass("#modesSection", "hidden", false);
+
+  $$(".mode-section").forEach(section => {
+    section.classList.remove("hidden");
+  });
+
+  $$(".hero").forEach(section => {
+    section.classList.remove("hidden");
+  });
+
+  renderGallery();
+
+  const gallery = $("#gallerySection");
+
+  if (gallery) {
+    window.scrollTo({
+      top: gallery.offsetTop - 20,
+      behavior: "smooth"
+    });
   }
-  saveJSON(STORAGE.favorites, favorites);
-  renderGallery();
-}
-
-function clearFilters() {
-  $("#searchInput").value = "";
-  $("#difficultyFilter").value = "all";
-  activeCategory = "all";
-  favoritesOnly = false;
-  $$(".filter-chip").forEach((button) => button.classList.toggle("active", button.dataset.category === "all"));
-  $("#favoritesFilter").classList.remove("active");
-  renderGallery();
 }
 
 /* =========================================================
    EVENT LISTENERS
-   ========================================================= */
+========================================================= */
 
-$$(".mode-card").forEach((button) => {
-  button.addEventListener("click", () => updateMode(button.dataset.mode));
-});
+function listen(selector, eventName, callback) {
+  const element = $(selector);
 
-$("#gallery").addEventListener("click", (event) => {
-  const favoriteButton = event.target.closest("[data-favorite]");
-  const openButton = event.target.closest("[data-open]");
-  if (favoriteButton) {
-    event.stopPropagation();
-    toggleFavorite(favoriteButton.dataset.favorite);
-  } else if (openButton) {
-    openArtwork(openButton.dataset.open);
+  if (element) {
+    element.addEventListener(eventName, callback);
   }
-});
-
-$("#continueList").addEventListener("click", (event) => {
-  const button = event.target.closest("[data-open]");
-  if (button) openArtwork(button.dataset.open);
-});
-
-$("#savedList").addEventListener("click", (event) => {
-  const button = event.target.closest("[data-open]");
-  if (button) openArtwork(button.dataset.open);
-});
-
-$("#searchInput").addEventListener("input", renderGallery);
-$("#difficultyFilter").addEventListener("change", renderGallery);
-
-$("#categoryFilters").addEventListener("click", (event) => {
-  const button = event.target.closest("[data-category]");
-  if (!button) return;
-  activeCategory = button.dataset.category;
-  $$(".filter-chip").forEach((item) => item.classList.toggle("active", item === button));
-  renderGallery();
-});
-
-$("#favoritesFilter").addEventListener("click", () => {
-  favoritesOnly = !favoritesOnly;
-  $("#favoritesFilter").classList.toggle("active", favoritesOnly);
-  renderGallery();
-});
-
-$("#clearFiltersBtn").addEventListener("click", clearFilters);
-
-function returnToGallery() {
-  saveProgress();
-  $("#studioSection").classList.add("hidden");
-  $("#gallerySection").classList.remove("hidden");
-  renderGallery();
-  $("#gallerySection").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-$("#backBtn").addEventListener("click", returnToGallery);
-$("#backToGalleryBtn").addEventListener("click", returnToGallery);
-
-$("#palette").addEventListener("click", (event) => {
-  const button = event.target.closest("[data-color]");
-  if (!button) return;
-  selectedColor = Number(button.dataset.color);
-  renderPalette();
-});
-
-$$(".tool-button").forEach((button) => {
+$$(".mode-card").forEach(button => {
   button.addEventListener("click", () => {
-    selectedTool = button.dataset.tool;
-    $$(".tool-button").forEach((item) => item.classList.toggle("active", item === button));
+    setMode(button.dataset.mode);
   });
 });
 
-$("#nextColorBtn").addEventListener("click", nextColor);
-$("#undoBtn").addEventListener("click", undo);
-$("#redoBtn").addEventListener("click", redo);
-$("#hintBtn").addEventListener("click", giveHint);
-$("#resetBtn").addEventListener("click", resetArtwork);
-$("#exportBtn").addEventListener("click", exportArtwork);
+listen("#searchInput", "input", renderGallery);
+listen("#difficultyFilter", "change", renderGallery);
 
-$("#zoomInBtn").addEventListener("click", () => setZoom(0.1));
-$("#zoomOutBtn").addEventListener("click", () => setZoom(-0.1));
+listen("#categoryFilters", "click", event => {
+  const button = event.target.closest("[data-category]");
 
-$("#showNumbers").addEventListener("click", () => {
+  if (!button) return;
+
+  activeCategory = button.dataset.category;
+
+  $$(".filter-chip").forEach(chip => {
+    chip.classList.toggle("active", chip === button);
+  });
+
+  renderGallery();
+});
+
+listen("#favoritesFilter", "click", () => {
+  favoritesOnly = !favoritesOnly;
+
+  safeClass(
+    "#favoritesFilter",
+    "active",
+    favoritesOnly
+  );
+
+  renderGallery();
+});
+
+listen("#clearFiltersBtn", "click", () => {
+  const search = $("#searchInput");
+  const difficulty = $("#difficultyFilter");
+
+  if (search) search.value = "";
+  if (difficulty) difficulty.value = "all";
+
+  activeCategory = "all";
+  favoritesOnly = false;
+
+  safeClass("#favoritesFilter", "active", false);
+
+  $$(".filter-chip").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.category === "all"
+    );
+  });
+
+  renderGallery();
+});
+
+listen("#backBtn", "click", backToGallery);
+listen("#backToGalleryBtn", "click", backToGallery);
+
+canvas.addEventListener("click", handleCanvasClick);
+
+$$(".tool-button").forEach(button => {
+  button.addEventListener("click", () => {
+    currentTool = button.dataset.tool;
+
+    $$(".tool-button").forEach(item => {
+      item.classList.toggle("active", item === button);
+    });
+  });
+});
+
+listen("#undoBtn", "click", undo);
+listen("#redoBtn", "click", redo);
+listen("#hintBtn", "click", giveHint);
+listen("#nextColorBtn", "click", nextColor);
+listen("#resetBtn", "click", resetArtwork);
+listen("#exportBtn", "click", exportArtwork);
+
+listen("#zoomInBtn", "click", () => {
+  zoom = Math.min(zoom + 0.1, 1.5);
+  updateZoom();
+});
+
+listen("#zoomOutBtn", "click", () => {
+  zoom = Math.max(zoom - 0.1, 0.6);
+  updateZoom();
+});
+
+listen("#showNumbers", "click", () => {
   showNumbers = !showNumbers;
-  $("#showNumbers").classList.toggle("active", showNumbers);
+
+  safeClass("#showNumbers", "active", showNumbers);
+
   renderArtwork();
 });
 
-$("#showGrid").addEventListener("click", () => {
+listen("#showGrid", "click", () => {
   showGrid = !showGrid;
-  $("#showGrid").classList.toggle("active", showGrid);
+
+  safeClass("#showGrid", "active", showGrid);
+
   renderArtwork();
-});
-
-canvas.addEventListener("pointerdown", (event) => {
-  if (!currentArtwork) return;
-  painting = false;
-  colorAt(canvasPosition(event));
-  if (selectedTool === "brush") canvas.setPointerCapture(event.pointerId);
-});
-
-canvas.addEventListener("pointermove", (event) => {
-  if (selectedTool !== "brush" || !event.buttons || !currentArtwork) return;
-  colorAt(canvasPosition(event));
-});
-
-canvas.addEventListener("pointerup", () => {
-  painting = false;
-});
-
-canvas.addEventListener("pointercancel", () => {
-  painting = false;
 });
 
 /* =========================================================
-   STARTUP
-   ========================================================= */
+   START
+========================================================= */
 
-updateMode("classic");
+setMode("classic");
 renderGallery();
