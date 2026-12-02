@@ -1,0 +1,98 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111318">
+  <meta name="description" content="Desk Rivals — the ultimate desk pen-fighting game.">
+  <title>Desk Rivals — Pen Fighting Arena</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="game-shell">
+    <header class="topbar">
+      <a class="brand" href="./">
+        <span class="brand-icon">✦</span>
+        DESK RIVALS
+      </a>
+      <span class="topbar-label">THE PEN FIGHTING ARENA</span>
+    </header>
+
+    <main>
+      <section class="hero">
+        <p class="eyebrow">THE ULTIMATE DESK BATTLE</p>
+        <h1>Every flick <span>counts.</span></h1>
+        <p class="hero-description">
+          Pick your pen. Take your shot. Knock your rival off the desk.
+        </p>
+      </section>
+
+      <section class="menu-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">GAME MODES</p>
+            <h2>Choose your battle</h2>
+          </div>
+          <span class="status">EARLY ACCESS</span>
+        </div>
+
+        <div class="mode-grid">
+          <button class="mode-card" id="localMode">
+            <span class="mode-icon">⚔</span>
+            <span class="mode-name">Local Battle</span>
+            <span class="mode-description">Challenge a friend on the same device.</span>
+            <span class="mode-action">PLAY NOW ↗</span>
+          </button>
+
+          <button class="mode-card" id="aiMode">
+            <span class="mode-icon">◈</span>
+            <span class="mode-name">Play vs AI</span>
+            <span class="mode-description">Test your skills against a computer rival.</span>
+            <span class="mode-action">COMING SOON</span>
+          </button>
+
+          <button class="mode-card" id="onlineMode">
+            <span class="mode-icon">◎</span>
+            <span class="mode-name">Online Battle</span>
+            <span class="mode-description">Compete against players around the world.</span>
+            <span class="mode-action">COMING SOON</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="arena-panel" id="arena">
+        <div class="arena-heading">
+          <div>
+            <p class="eyebrow">THE PLAYING FIELD</p>
+            <h2>Desk Arena</h2>
+          </div>
+          <span id="gameStatus">READY TO PLAY</span>
+        </div>
+
+        <div class="arena" id="arenaSurface">
+          <div class="arena-texture"></div>
+          <div class="arena-center">
+            <span>✦</span>
+            <p>YOUR ARENA AWAITS</p>
+            <small>Select Local Battle to begin</small>
+          </div>
+        </div>
+
+        <div class="arena-footer">
+          <span>PLAYER 1</span>
+          <span>VS</span>
+          <span>PLAYER 2</span>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>DESK RIVALS</span>
+      <span>MADE FOR THE LOVE OF THE GAME</span>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
