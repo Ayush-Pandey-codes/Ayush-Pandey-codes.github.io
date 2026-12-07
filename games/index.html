@@ -1,11 +1,11 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#09090f">
-  <meta name="description" content="Explore and play games created by Ayush Pandey.">
+  <meta name="description" content="Explore and play original games created by Ayush Pandey.">
   <title>Games | Ayush Pandey</title>
 
   <style>
@@ -44,6 +44,7 @@
       text-decoration: none;
       margin-left: 25px;
       font-size: 14px;
+      transition: color 0.2s;
     }
 
     nav a:hover {
@@ -144,11 +145,12 @@
       text-decoration: none;
       font-size: 14px;
       font-weight: bold;
-      transition: background 0.2s;
+      transition: background 0.2s, transform 0.2s;
     }
 
     .play-button:hover {
       background: #6241ed;
+      transform: translateY(-2px);
     }
 
     footer {
@@ -172,6 +174,10 @@
       .container {
         padding: 60px 20px;
       }
+
+      .game-art {
+        min-height: 190px;
+      }
     }
   </style>
 </head>
@@ -188,6 +194,7 @@
   </header>
 
   <main class="container">
+
     <div class="tag">MY GAME COLLECTION</div>
 
     <h1>Games & Experiments.</h1>
@@ -199,10 +206,13 @@
 
     <section class="games-grid">
 
+      <!-- PENFIGHT -->
       <article class="game-card">
+
         <div class="game-art">✒️</div>
 
         <div class="game-content">
+
           <div class="status">● AVAILABLE TO PLAY</div>
 
           <h2>PENFIGHT</h2>
@@ -213,18 +223,26 @@
             strategy and physics.
           </p>
 
-          <a class="play-button" href="/games/penfight/">
-            PLAY NOW →
+          <a
+            class="play-button"
+            href="https://desk-rivals-game-development-1.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            PLAY NOW ↗
           </a>
+
         </div>
-     
+
       </article>
 
       <!-- RICHUP ULTIMATE -->
       <article class="game-card">
+
         <div class="game-art">🎲</div>
 
         <div class="game-content">
+
           <div class="status">● AVAILABLE TO PLAY</div>
 
           <h2>RICHUP ULTIMATE</h2>
@@ -241,9 +259,11 @@
             target="_blank"
             rel="noopener noreferrer"
           >
-            PLAY NOW →
+            PLAY NOW ↗
           </a>
+
         </div>
+
       </article>
 
     </section>
@@ -256,3 +276,4 @@
 
 </body>
 </html>
+```
